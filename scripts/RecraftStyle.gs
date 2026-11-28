@@ -1,4 +1,4 @@
-/* AP-HOUSE-STYLE build 1.13.3 (the picture run, Nov 28, 2026; the sections below are numbered by their own build, 1.3 to 1.13.3) · Ancient Path Biblical Coaching
+/* AP-HOUSE-STYLE build 1.13.4 (the picture run, Nov 28, 2026; the sections below are numbered by their own build, 1.3 to 1.13.4) · Ancient Path Biblical Coaching
    Lives in the "Anthropic Key" Apps Script project beside Code.gs and RecraftCord.gs.
    Reads RECRAFT_API_TOKEN from Script Properties. Never holds a key itself.
 
@@ -1790,7 +1790,7 @@ function bfoyGemEdit() {
    Run apPictureSetup once to set the 6:30 AM Central trigger; run articlePictureNow to run it on any day.
    WHAT MOVES TO THE PLATFORM: apPhoto_ and apGate_ move as they are (the platform's picture step calls the same two); the card
    writing and the Pieces tab are rebuilt against the platform's own records. */
-var AP_BUILD = '1.13.3'; // 1.13.3: the article's words are read through the Docs text export (the earlier read returned nothing). // 1.13.1: a scene line that comes back blank is never drawn from; the run asks again, and if it is still blank the article waits for the next run. 1.13.2: after a scene fails the reviewer three times, the next run asks Claude for a different scene that avoids what failed
+var AP_BUILD = '1.13.4'; // 1.13.4: Claude is given room to think before it answers (a short limit left the scene line and some reviews blank). // 1.13.3: the article's words are read through the Docs text export (the earlier read returned nothing). // 1.13.1: a scene line that comes back blank is never drawn from; the run asks again, and if it is still blank the article waits for the next run. 1.13.2: after a scene fails the reviewer three times, the next run asks Claude for a different scene that avoids what failed
 var AP_PIC = {
   FD_SHEET: '1aKaSP8R4kn-UrVBMzuoEXJ9yQll1oB3p3Z_64Icmrvw',     // Front Desk sheet: Actions tab, To Claude tab
   GUIDE_SHEET: '1q5vIDFVLYMPai_J2cPnSYgeFwdui141xYLsaCMeNh1g',  // Guide sheet: Pieces tab, Log tab
@@ -1887,7 +1887,7 @@ function apGate_(takes, scene, tests) {
         + list.map(function (x, i) { return (i + 1) + '. ' + x.id + ' — ' + x.line; }).join('\n')
         + '\n\nAnswer with one JSON object and nothing else: {' + ids.map(function (k) { return '"' + k + '": true|false' + (k === 'stones' ? '|null' : ''); }).join(', ')
         + ', "pass": true only if every test that applies is true, "reason": "one plain line: why it passes, or the first test it fails and what you saw"}';
-      var out = apClaude_([{ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: data } }, { type: 'text', text: q }], 700);
+      var out = apClaude_([{ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: data } }, { type: 'text', text: q }], 2500);
       var j = apJson_(out);
       ids.forEach(function (k) { res.checks[k] = j[k]; });
       var every = ids.every(function (k) { return j[k] === true || (k === 'stones' && !(j[k] === false && /\bstones\b/i.test(scene.must || scene.prompt))); });
@@ -1903,7 +1903,7 @@ function apGate_(takes, scene, tests) {
       var content = [];
       passing.forEach(function (r, i) { content.push({ type: 'text', text: 'Take ' + (i + 1) + ':' }); content.push({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: Utilities.base64Encode(DriveApp.getFileById(r.id).getBlob().getBytes()) } }); });
       content.push({ type: 'text', text: 'Both takes passed the tests for this scene: ' + scene.prompt + '\nPick the one a person would rather hang on his wall and that holds the scene\'s must-have best. Answer with one JSON object and nothing else: {"pick": 1 or 2, "reason": "one plain line, no more than 25 words, saying why this take and not the other"}' });
-      var pj = apJson_(apClaude_(content, 300)), k = Math.max(1, Math.min(passing.length, Number(pj.pick) || 1)) - 1;
+      var pj = apJson_(apClaude_(content, 1500)), k = Math.max(1, Math.min(passing.length, Number(pj.pick) || 1)) - 1;
       pick = { name: passing[k].name, id: passing[k].id, reason: String(pj.reason || passing[k].reason).replace(/\s+/g, ' ').trim().slice(0, 240) };
     } catch (e) { pick = { name: passing[0].name, id: passing[0].id, reason: passing[0].reason }; }
   }
@@ -2032,7 +2032,7 @@ function apProposeScene_(title, docUrl, prior) {
     + 'Answer with the line only, plain words, one sentence of at most 30 words, in the form: a single ... (place or object), (the light).\n'
     + (prior ? 'An earlier scene failed the reviewer three times, so choose a different subject. The failed scene: ' + prior.scene + '. What the reviewer said: ' + String(prior.why || '').slice(0, 700) + ' Avoid those faults: no sawn or milled wood (no tables, chairs, doors, framed windows), no people near the camera; prefer rough stone, clay, cloth, rope, water or earth.\n' : '')
     + '\nTitle: ' + title + '\n\nArticle:\n' + text;
-  var out = String(apClaude_([{ type: 'text', text: q }], 200)).replace(/^["'\s]+|["'\s]+$/g, '').replace(/\s+/g, ' ').slice(0, 260);
+  var out = String(apClaude_([{ type: 'text', text: q }], 1500)).replace(/^["'\s]+|["'\s]+$/g, '').replace(/\s+/g, ' ').slice(0, 260);
   if (!out) apLog_('scene line blank', 'article text ' + text.length + ' characters read');
   return out;
 }
