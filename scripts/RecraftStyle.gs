@@ -1685,6 +1685,56 @@ function gemRyrSet() {
   });
 }
 
+/* build 1.12.2 · Nov 28, 2026 · Run Your Race redraw after the fresh review: Week 3 (the ark as a box, Genesis 6:14-16) and Week 5 (truly dry ground, Exodus 14:22). Open saucer lamp, the age of the scene. */
+function gemRyrRedraw() {
+  var LOOK2 = "Make a new documentary photograph in exactly the photographic look of the reference picture: the same warm muted grade, film grain, heavy dramatic sky and natural light, as if shot by the same photographer on the same trip. The world is the ancient Near East about three thousand years ago. No metal lanterns, no glass, no modern objects, no fences, no roads, no people, no animals, no text. One clear subject, wide 16:9 frame. In the near foreground a tiny open clay saucer oil lamp with a pinched spout, the oldest kind of lamp, burns with one small bare flame.";
+  drawSetGem_({
+    referenceId: "1Xzb-laCki1Xfa7h17Lmk6H635YA_DDcr",
+    folder: DriveApp.getFolderById("1eamQyJvcTvD3Pjsa-kTgICkBt0y1u0J4"),
+    prefix: "gem-",
+    look: LOOK2,
+    scenes: [
+      { key: "week-3", takes: 2, prompt: "Noah's ark half built on dry high ground far from any sea, under a gathering storm with one shaft of late light. The ark is an enormous rectangular wooden box, long, low and flat-sided like a giant chest, about six times as long as it is wide, with straight vertical plank walls and a flat roof line: NOT a ship, no keel, no curved hull, no pointed bow or prow. Heavy squared timbers, plank walls half closed, a ramp of packed earth, stacked beams and pots of pitch nearby. The lamp sits on a squared beam in the foreground." },
+      { key: "week-5", takes: 2, prompt: "The bed of the sea just after the waters parted, at first light. A wide path of truly dry ground: pale dry sand and cracked dry mud, completely dry, no standing water, no puddles, no wet shine, no seaweed, no shells. The walls of water are not shown directly: only towering grey sea mist and spray rising at the far left and far right edges of the frame, so the eye stays on the dry path. The path runs straight ahead to a low sunrise over the far shore. The lamp sits on a dry stone in the foreground, centered on the path." }
+    ]
+  });
+}
+
+
+
+/* build 1.12 · Breaking Free On Your Own week pictures on Google's image model (Nov 28, 2026; picture standard,
+   brand book section 7: photographs by Google from one reference picture). The look comes from the workbook's own
+   gate (gate-ruled.jpg); the nine weeks without a workbook picture, two takes each, split in two runs so each stays
+   inside the six-minute limit. Takes land in "Breaking Free On Your Own — week pictures" as bfoy-<week>--<n>.jpg;
+   nothing is placed. Run bfoyGemA, then bfoyGemB. */
+function bfoyGem_(keys) {
+  var parent = DriveApp.getFolderById('1nGJCBU9TjKs84TL06ln_qsofzIUz9PSx');
+  var subs = parent.getFoldersByName('Breaking Free On Your Own — week pictures');
+  var folder = subs.hasNext() ? subs.next() : parent.createFolder('Breaking Free On Your Own — week pictures');
+  Logger.log('Folder: ' + folder.getUrl());
+  var LOOK = 'Match the look of the reference photograph exactly: a documentary photograph on 35mm film with natural grain, warm low light, the same dry-stone and pale limestone hill country of the ancient Near East, nothing younger than the Iron Age. Do not copy the reference scene and do not include its person. No people, no hands, no animals, no writing or letters anywhere, no modern objects, no metal buckles, no fences, no paved roads. One clear subject, wide 16:9 frame.';
+  var ALL = {
+    'week-2': 'The scene: inside a room of rough dry stone and plaster at first light, a small clay oil lamp burns on a low stone window ledge beside a closed, rolled leather scroll tied shut; a wooden shutter stands open to pale limestone hills.',
+    'week-3': 'The scene: a round well of fitted rough fieldstones in a village courtyard of dry-stone houses in clear early morning light; on its rim stands a tall red-brown clay water jar with two handles, wet and brimming; a worn earth path leads to the well.',
+    'week-4': 'The scene: close view in a potter\'s workshop of dry stone, a warm shaft of early sunlight falls across a low stone potter\'s wheel; on it a half-formed bowl of wet grey clay, glistening, finger marks spiraling up its wall; a clay bowl of water and a lump of fresh clay beside it; older cracked pots in soft shadow behind.',
+    'week-6': 'The scene: a round wooden shield faced with dark scuffed leather and bound with stitched rawhide leans upright against a low dry-stone field wall at first light; a coiled leather girdle lies on the wall top beside it; terraced hills and olive trees behind in soft haze.',
+    'week-7': 'The scene: inside a rock-cut cell, a heavy plank door stands wide open and bright daylight pours in across the rough stone floor; on the floor in the light lies a broken bronze fetter, its ring snapped open; dust drifts in the beam.',
+    'week-8': 'The scene: the exposed roots of a great old olive tree gripping the cracked white limestone of an eroded hillside, thick twisted roots running deep into the rock, low warm evening light, dry grass, a valley soft in the distance.',
+    'week-9': 'The scene: a shepherd\'s staff of dark olive wood with a curved crook at the top leans against a pale boulder at the head of a narrow stony path that goes down between steep rocky slopes into a deep wilderness valley; the far side of the valley glows in first light, the path below still in cool shadow.',
+    'week-11': 'The scene: on top of a rebuilt city wall of rough limestone blocks at first light, a curved ram\'s horn rests on the stones beside the glowing embers of a small watch fire, a thin thread of smoke rising; beyond the wall the valley lies under morning mist and a plain stone gate tower of the same age stands at the far end of the wall.',
+    'week-12': 'The scene: a single tall rough standing stone of uncut limestone set upright alone on a bare hilltop at sunrise, dry grass and a few loose rocks at its base, the valley below filled with morning mist and far ridges in gold light.'
+  };
+  drawSetGem_({
+    referenceId: '1I9fqz58bmY4m8qlK8CrSst2WrMepo5qb',
+    folder: folder,
+    prefix: 'bfoy-',
+    look: LOOK,
+    scenes: keys.map(function (k) { return { key: k, prompt: ALL[k], takes: 2 }; })
+  });
+}
+function bfoyGemA() { bfoyGem_(['week-2', 'week-3', 'week-4', 'week-6', 'week-7']); }
+function bfoyGemB() { bfoyGem_(['week-8', 'week-9', 'week-11', 'week-12']); }
+
 
 /* build 1.13 · The picture run (Nov 28, 2026) — ruled by John Sherrod ("agree. go"), brand book section 7, Pictures.
    One picture function for every course, article and school (apPhoto_), a fresh reviewer who did not draw the pictures
