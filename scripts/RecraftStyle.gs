@@ -1736,6 +1736,40 @@ function bfoyGemA() { bfoyGem_(['week-2', 'week-3', 'week-4', 'week-6', 'week-7'
 function bfoyGemB() { bfoyGem_(['week-8', 'week-9', 'week-11', 'week-12']); }
 
 
+/* build 1.12.1 · the set check's redraws (Nov 28, 2026): Week 7 Blocker (milled door), Weeks 2, 3, 4 Majors, the light arc
+   (Week 4 brighter, Week 7 the deepest dark turning to light), Renewing (water in Week 3), Minors in Weeks 6, 9, 12.
+   Same folder and look as build 1.12; takes land as bfoy-<week>--3 and --4. Run bfoyGemFix. */
+function bfoyGemFix() {
+  var parent = DriveApp.getFolderById('1nGJCBU9TjKs84TL06ln_qsofzIUz9PSx');
+  var folder = parent.getFoldersByName('Breaking Free On Your Own — week pictures').next();
+  var LOOK = 'Match the look of the reference photograph exactly: a documentary photograph on 35mm film with natural grain, warm low light, muted earth colors, the same dry-stone and pale limestone hill country of the ancient Near East, nothing younger than the Iron Age. Do not copy the reference scene and do not include its person. No people, no hands, no animals, no writing or letters anywhere, no modern objects, no metal latches or hinges, no sawn lumber, no door frames or casings, no roads, no fences. One clear subject, wide 16:9 frame.';
+  var S = [
+    { key: 'week-2', prompt: 'The scene: a room of rough dry stone and plaster at first light. On a low stone window ledge a small clay oil lamp burns beside a parchment scroll on two wooden rollers, partly unrolled so its pale creamy sheet shows with no visible writing. A rough wooden shutter tied open with a leather thong; through the window, pale limestone hills in first light. Soft warm light on the parchment.' },
+    { key: 'week-3', prompt: 'The scene: looking down into the open round mouth of an ancient well of rough fieldstones in a village courtyard in clear early morning light; dark water glints inside the well. Beside the well on the ground stands a red-brown clay water jar, full and spilling over, the stones around it wet and dark with fresh water, a few green plants growing in the damp cracks. Morning light, fresh, life returning.' },
+    { key: 'week-4', prompt: 'The scene: a potter\'s workshop of dry stone with its doorway open to bright morning daylight that floods across the floor. On a low stone potter\'s wheel sits a half-formed bowl of wet grey clay, glistening, its rim still uneven, finger marks spiraling up its wall. A clay bowl of water and a lump of fresh clay beside it. Bright, warm, hopeful daylight, not dark.' },
+    { key: 'week-7', prompt: 'The scene: inside a dark rock-cut cell carved from rough limestone, the deepest shadow at the edges of the frame. The doorway is a rough irregular opening hewn in the rock with no frame. A crude door of rough split logs lashed together with rawhide stands swung wide open, and brilliant daylight pours in across the stone floor. In the pool of light lies a broken bronze fetter, its ring snapped open. Dust drifts in the beam. The dark is turning to light.' },
+    { key: 'week-6', prompt: 'The scene: at first light on a hill path beside a low dry-stone field wall, a round wooden shield faced with dark scuffed leather and bound with stitched rawhide stands upright and squarely on its rim, facing the viewer, ready; a wide leather girdle is tied around its middle strap. Terraced hills and olive trees behind in soft haze. Steady and ready for the day.' },
+    { key: 'week-9', prompt: 'The scene: a long rough shepherd\'s staff of dark gnarled olive wood, taller than a man, with a wide open hook at the top bent from the branch itself, leans against a pale boulder at the head of a narrow stony path that goes down between steep rocky slopes into a deep wilderness valley; the far side glows in first light, the path below in cool shadow.' },
+    { key: 'week-12', prompt: 'The scene: a single tall rough standing stone of uncut limestone set upright alone on a bare hilltop at sunrise, dry grass and loose rocks at its base, the whole valley below filled with soft white morning mist with no paths or lines visible, far ridges in gold light.' }
+  ];
+  S.forEach(function (s) { s.takes = 2; });
+  drawSetGem_({ referenceId: '1I9fqz58bmY4m8qlK8CrSst2WrMepo5qb', folder: folder, prefix: 'bfoy-', look: LOOK,
+    scenes: S.map(function (s) { return { key: s.key + '-r', prompt: s.prompt, takes: 2 }; }) });
+}
+
+
+/* build 1.12.2 · two edits from the set check's confirm pass (Nov 28, 2026): nothing may hang. Each picked take is the
+   reference and is edited, not redrawn, so the rest of the picture stays. Run bfoyGemEdit. */
+function bfoyGemEdit() {
+  var folder = DriveApp.getFolderById('1nGJCBU9TjKs84TL06ln_qsofzIUz9PSx').getFoldersByName('Breaking Free On Your Own — week pictures').next();
+  var KEEP = 'Edit this photograph. Keep everything else exactly as it is: the composition, the light, the film grain, every other object. No people, no writing.';
+  drawSetGem_({ referenceId: '1qQZUhMDMYAbMvKk_PZ3JT1HY_e6PyBVX', folder: folder, prefix: 'bfoy-', look: KEEP,
+    scenes: [{ key: 'week-2-e', takes: 2, prompt: 'Remove the leather thong and its loop and the hook from the wooden shutter entirely, and remove the small metal fitting on the left side of the window; the shutter is plain weathered wood with nothing hanging from it.' }] });
+  drawSetGem_({ referenceId: '19EtKE0tkH3AOashSHO2vlJY2ecm9bc9_', folder: folder, prefix: 'bfoy-', look: KEEP,
+    scenes: [{ key: 'week-7-e', takes: 2, prompt: 'Make the lashings on the door short and tight: the poles are bound with neat tight wraps of rawhide only, with no loose ends, no frayed strands, no knots and nothing hanging down anywhere on the door.' }] });
+}
+
+
 /* build 1.13 · The picture run (Nov 28, 2026) — ruled by John Sherrod ("agree. go"), brand book section 7, Pictures.
    One picture function for every course, article and school (apPhoto_), a fresh reviewer who did not draw the pictures
    (apGate_), and the weekday run that gives every waiting article one picked, reviewed picture (articlePictureRun).
