@@ -1,4 +1,4 @@
-/* AP-HOUSE-STYLE build 1.13 (the picture run, Nov 28, 2026; the sections below are numbered by their own build, 1.3 to 1.13) · Ancient Path Biblical Coaching
+/* AP-HOUSE-STYLE build 1.13.1 (the picture run, Nov 28, 2026; the sections below are numbered by their own build, 1.3 to 1.13.1) · Ancient Path Biblical Coaching
    Lives in the "Anthropic Key" Apps Script project beside Code.gs and RecraftCord.gs.
    Reads RECRAFT_API_TOKEN from Script Properties. Never holds a key itself.
 
@@ -1756,7 +1756,7 @@ function bfoyGemB() { bfoyGem_(['week-8', 'week-9', 'week-11', 'week-12']); }
    Run apPictureSetup once to set the 6:30 AM Central trigger; run articlePictureNow to run it on any day.
    WHAT MOVES TO THE PLATFORM: apPhoto_ and apGate_ move as they are (the platform's picture step calls the same two); the card
    writing and the Pieces tab are rebuilt against the platform's own records. */
-var AP_BUILD = '1.13';
+var AP_BUILD = '1.13.1'; // 1.13.1: a scene line that comes back blank is never drawn from; the run asks again, and if it is still blank the article waits for the next run
 var AP_PIC = {
   FD_SHEET: '1aKaSP8R4kn-UrVBMzuoEXJ9yQll1oB3p3Z_64Icmrvw',     // Front Desk sheet: Actions tab, To Claude tab
   GUIDE_SHEET: '1q5vIDFVLYMPai_J2cPnSYgeFwdui141xYLsaCMeNh1g',  // Guide sheet: Pieces tab, Log tab
@@ -1966,7 +1966,11 @@ function apTakeNew_(st, note) {
     var because = String(A.d[at][A.H['because']] || '');
     if (/Picture:\s*(?!NEW)\S/i.test(because) && !/picture run/i.test(because)) continue; // the card already names a shelf picture
     var sc = /Picture:\s*NEW[^(]*\(([^)]+)\)/i.exec(because), scene = (st[slug] && st[slug].scene) || (sc ? sc[1].trim() : ''), how = (st[slug] && st[slug].sceneFrom) || 'the card';
-    if (!scene) { scene = apProposeScene_(String(d[i][H['title']] || ''), String(d[i][H['handed in']] || '')); how = 'proposed from the article'; }
+    if (!scene) {
+      scene = apProposeScene_(String(d[i][H['title']] || ''), String(d[i][H['handed in']] || '')); how = 'proposed from the article';
+      if (!scene) { Utilities.sleep(3000); scene = apProposeScene_(String(d[i][H['title']] || ''), String(d[i][H['handed in']] || '')); }
+      if (!scene) { apLog_('no scene line for ' + slug, 'the scene line came back blank twice; it is asked again on the next run'); note.push(slug + ': scene line blank, waits'); continue; }
+    }
     st[slug] = { phase: 'drawing', scene: scene, sceneFrom: how, title: String(d[i][H['title']] || ''), row: i + 1, round: 0, attempt: (st[slug] && st[slug].attempt) || 1, fails: (st[slug] && st[slug].fails) || 0, note: '' };
     note.push(slug + ': scene from ' + how);
   }
@@ -2003,6 +2007,7 @@ function apTakeRedraws_(st, note) {
 /* ---- 3. one article, step by step ---- */
 function apStep_(st, slug, t0) {
   var s = st[slug];
+  if (!String(s.scene || '').trim()) { delete st[slug]; apLog_('no scene line for ' + slug, 'nothing was drawn; the scene line is asked for again on the next run'); return 'no scene'; }
   if (s.phase === 'waiting-push') return apFinish_(st, slug, s.pick);
   var folder = folder_(LL_FOLDER);
   while (s.phase === 'drawing' && s.round < AP_PIC.ROUNDS) {
