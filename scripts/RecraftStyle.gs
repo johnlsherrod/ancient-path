@@ -1,4 +1,4 @@
-/* AP-HOUSE-STYLE build 1.13.2 (the picture run, Nov 28, 2026; the sections below are numbered by their own build, 1.3 to 1.13.2) · Ancient Path Biblical Coaching
+/* AP-HOUSE-STYLE build 1.13.3 (the picture run, Nov 28, 2026; the sections below are numbered by their own build, 1.3 to 1.13.3) · Ancient Path Biblical Coaching
    Lives in the "Anthropic Key" Apps Script project beside Code.gs and RecraftCord.gs.
    Reads RECRAFT_API_TOKEN from Script Properties. Never holds a key itself.
 
@@ -1790,7 +1790,7 @@ function bfoyGemEdit() {
    Run apPictureSetup once to set the 6:30 AM Central trigger; run articlePictureNow to run it on any day.
    WHAT MOVES TO THE PLATFORM: apPhoto_ and apGate_ move as they are (the platform's picture step calls the same two); the card
    writing and the Pieces tab are rebuilt against the platform's own records. */
-var AP_BUILD = '1.13.2'; // 1.13.1: a scene line that comes back blank is never drawn from; the run asks again, and if it is still blank the article waits for the next run. 1.13.2: after a scene fails the reviewer three times, the next run asks Claude for a different scene that avoids what failed
+var AP_BUILD = '1.13.3'; // 1.13.3: the article's words are read through the Docs text export (the earlier read returned nothing). // 1.13.1: a scene line that comes back blank is never drawn from; the run asks again, and if it is still blank the article waits for the next run. 1.13.2: after a scene fails the reviewer three times, the next run asks Claude for a different scene that avoids what failed
 var AP_PIC = {
   FD_SHEET: '1aKaSP8R4kn-UrVBMzuoEXJ9yQll1oB3p3Z_64Icmrvw',     // Front Desk sheet: Actions tab, To Claude tab
   GUIDE_SHEET: '1q5vIDFVLYMPai_J2cPnSYgeFwdui141xYLsaCMeNh1g',  // Guide sheet: Pieces tab, Log tab
@@ -2012,10 +2012,22 @@ function apTakeNew_(st, note, force) {
   }
 }
 
+/* An article's words as plain text, read through the Docs export with the script's own sign-in (no new permission). */
+function apDocText_(docUrl) {
+  var m = /\/document\/d\/([^/]+)/.exec(docUrl || '');
+  if (!m) return '';
+  try {
+    var r = UrlFetchApp.fetch('https://docs.google.com/document/d/' + m[1] + '/export?format=txt', { headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() }, muteHttpExceptions: true });
+    if (r.getResponseCode() === 200) return r.getContentText();
+    Logger.log('doc export answered ' + r.getResponseCode());
+  } catch (e) { Logger.log('doc export failed: ' + e); }
+  return '';
+}
+
 /* The drafting task sometimes leaves no scene line. Claude (Opus) writes one plain line from the article's own Doc. */
 function apProposeScene_(title, docUrl, prior) {
-  var text = '';
-  try { var m = /\/document\/d\/([^/]+)/.exec(docUrl || ''); if (m) text = DriveApp.getFileById(m[1]).getAs('text/plain').getDataAsString().slice(0, 7000); } catch (e) { text = ''; }
+  var text = apDocText_(docUrl).slice(0, 7000);
+  if (text.length < 200) { apLog_('article words not read', 'only ' + text.length + ' characters came back from the Doc; no scene is asked for without the article'); return ''; }
   var q = 'Write the one scene line for the picture that goes with this Ancient Path article. The picture is a documentary photograph in the land series: real light, real stone, near-eastern ground, the age of the patriarchs (dry-laid stone, pegged timber, goat-hair cloth, clay, packed earth). One clear subject: a place or a plain object that carries the article\'s one idea. No person, or at most one small figure far off, seen from behind, carrying nothing. No words, no faces, nothing modern, nothing younger than the gate.\n'
     + 'Answer with the line only, plain words, one sentence of at most 30 words, in the form: a single ... (place or object), (the light).\n'
     + (prior ? 'An earlier scene failed the reviewer three times, so choose a different subject. The failed scene: ' + prior.scene + '. What the reviewer said: ' + String(prior.why || '').slice(0, 700) + ' Avoid those faults: no sawn or milled wood (no tables, chairs, doors, framed windows), no people near the camera; prefer rough stone, clay, cloth, rope, water or earth.\n' : '')
