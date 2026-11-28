@@ -1,4 +1,4 @@
-/* AP-HOUSE-STYLE build 1.13.1 (the picture run, Nov 28, 2026; the sections below are numbered by their own build, 1.3 to 1.13.1) · Ancient Path Biblical Coaching
+/* AP-HOUSE-STYLE build 1.13.2 (the picture run, Nov 28, 2026; the sections below are numbered by their own build, 1.3 to 1.13.2) · Ancient Path Biblical Coaching
    Lives in the "Anthropic Key" Apps Script project beside Code.gs and RecraftCord.gs.
    Reads RECRAFT_API_TOKEN from Script Properties. Never holds a key itself.
 
@@ -1790,7 +1790,7 @@ function bfoyGemEdit() {
    Run apPictureSetup once to set the 6:30 AM Central trigger; run articlePictureNow to run it on any day.
    WHAT MOVES TO THE PLATFORM: apPhoto_ and apGate_ move as they are (the platform's picture step calls the same two); the card
    writing and the Pieces tab are rebuilt against the platform's own records. */
-var AP_BUILD = '1.13.1'; // 1.13.1: a scene line that comes back blank is never drawn from; the run asks again, and if it is still blank the article waits for the next run
+var AP_BUILD = '1.13.2'; // 1.13.1: a scene line that comes back blank is never drawn from; the run asks again, and if it is still blank the article waits for the next run. 1.13.2: after a scene fails the reviewer three times, the next run asks Claude for a different scene that avoids what failed
 var AP_PIC = {
   FD_SHEET: '1aKaSP8R4kn-UrVBMzuoEXJ9yQll1oB3p3Z_64Icmrvw',     // Front Desk sheet: Actions tab, To Claude tab
   GUIDE_SHEET: '1q5vIDFVLYMPai_J2cPnSYgeFwdui141xYLsaCMeNh1g',  // Guide sheet: Pieces tab, Log tab
@@ -1938,7 +1938,7 @@ function apClaude_(content, maxTokens) {
 
 /* ---------- the run ---------- */
 function articlePictureRun() { return apRun_(false); }   // the weekday trigger, 6:30 AM Central
-function articlePictureNow() { return apRun_(true); }    // the same run on any day, by hand
+function articlePictureNow() { return apRun_(true, true); } // the same run on any day, by hand; it also tries a failed article again today
 function articlePictureMore() { return apRun_(true); }   // the one-time follow-up when a run reaches its time budget
 
 function apPictureSetup() {
@@ -1948,7 +1948,7 @@ function apPictureSetup() {
   return 'trigger set';
 }
 
-function apRun_(anyDay) {
+function apRun_(anyDay, force) {
   var t0 = Date.now();
   if (!anyDay && Number(Utilities.formatDate(new Date(), AP_PIC.TZ, 'u')) > 5) { apLog_('skipped', 'weekend'); return 'weekend'; }
   var lock = LockService.getScriptLock();
@@ -1959,7 +1959,7 @@ function apRun_(anyDay) {
     var st = apState_();
     try { apShelveKept_(st, note); } catch (e) { apLog_('shelf step failed', String(e.message || e)); }
     try { apTakeRedraws_(st, note); } catch (e) { apLog_('redraw step failed', String(e.message || e)); }
-    try { apTakeNew_(st, note); } catch (e) { apLog_('new step failed', String(e.message || e)); }
+    try { apTakeNew_(st, note, force); } catch (e) { apLog_('new step failed', String(e.message || e)); }
     apSave_(st);
     var slugs = Object.keys(st).filter(function (k) { return st[k].phase === 'drawing' || st[k].phase === 'waiting-push'; });
     for (var i = 0; i < slugs.length; i++) {
@@ -1986,37 +1986,43 @@ function apActions_() { var sh = apFD_().getSheetByName('Actions'), d = sh.getDa
 function apCardRow_(A, key) { for (var i = 1; i < A.d.length; i++) if (String(A.d[i][A.H['key']] || '').trim() === key) return i; return -1; }
 
 /* ---- 1. what is waiting: new articles ---- */
-function apTakeNew_(st, note) {
+function apTakeNew_(st, note, force) {
   var pcs = apGuide_().getSheetByName('Pieces'), d = pcs.getDataRange().getValues(), H = apHdr_(d[0]), A = apActions_();
   for (var i = 1; i < d.length; i++) {
     var id = String(d[i][H['id']] || ''), m = /^read:(.+)$/.exec(id);
     if (!m || String(d[i][H['status']] || '').toLowerCase() !== 'drafted' || String(d[i][H['picture']] || '').trim()) continue;
     var slug = m[1];
     if (st[slug] && st[slug].phase !== 'failed') continue;
-    if (st[slug] && st[slug].failedOn === Utilities.formatDate(new Date(), AP_PIC.TZ, 'yyyy-MM-dd')) continue;
-    if (st[slug] && (st[slug].fails || 0) >= 2) continue;
+    if (!force && st[slug] && st[slug].failedOn === Utilities.formatDate(new Date(), AP_PIC.TZ, 'yyyy-MM-dd')) continue;
+    if (st[slug] && (st[slug].fails || 0) >= (force ? 4 : 2)) continue;
     var at = apCardRow_(A, 'draft:' + slug);
     if (at < 0 || String(A.d[at][A.H['status']]).toLowerCase() !== 'open') continue;
     var because = String(A.d[at][A.H['because']] || '');
     if (/Picture:\s*(?!NEW)\S/i.test(because) && !/picture run/i.test(because)) continue; // the card already names a shelf picture
     var sc = /Picture:\s*NEW[^(]*\(([^)]+)\)/i.exec(because), scene = (st[slug] && st[slug].scene) || (sc ? sc[1].trim() : ''), how = (st[slug] && st[slug].sceneFrom) || 'the card';
+    var prior = (st[slug] && st[slug].phase === 'failed') ? st[slug] : null;
+    if (prior) { scene = ''; } // the last scene failed the reviewer: a different one is asked for
     if (!scene) {
-      scene = apProposeScene_(String(d[i][H['title']] || ''), String(d[i][H['handed in']] || '')); how = 'proposed from the article';
-      if (!scene) { Utilities.sleep(3000); scene = apProposeScene_(String(d[i][H['title']] || ''), String(d[i][H['handed in']] || '')); }
+      scene = apProposeScene_(String(d[i][H['title']] || ''), String(d[i][H['handed in']] || ''), prior); how = prior ? 'a different scene after the last one failed' : 'proposed from the article';
+      if (!scene) { Utilities.sleep(3000); scene = apProposeScene_(String(d[i][H['title']] || ''), String(d[i][H['handed in']] || ''), prior); }
       if (!scene) { apLog_('no scene line for ' + slug, 'the scene line came back blank twice; it is asked again on the next run'); note.push(slug + ': scene line blank, waits'); continue; }
     }
-    st[slug] = { phase: 'drawing', scene: scene, sceneFrom: how, title: String(d[i][H['title']] || ''), row: i + 1, round: 0, attempt: (st[slug] && st[slug].attempt) || 1, fails: (st[slug] && st[slug].fails) || 0, note: '' };
+    st[slug] = { phase: 'drawing', scene: scene, sceneFrom: how, title: String(d[i][H['title']] || ''), row: i + 1, round: 0, attempt: (st[slug] && st[slug].attempt) || 1, fails: (st[slug] && st[slug].fails) || 0, note: '', lastScene: prior ? prior.scene : '' };
     note.push(slug + ': scene from ' + how);
   }
 }
 
 /* The drafting task sometimes leaves no scene line. Claude (Opus) writes one plain line from the article's own Doc. */
-function apProposeScene_(title, docUrl) {
+function apProposeScene_(title, docUrl, prior) {
   var text = '';
   try { var m = /\/document\/d\/([^/]+)/.exec(docUrl || ''); if (m) text = DriveApp.getFileById(m[1]).getAs('text/plain').getDataAsString().slice(0, 7000); } catch (e) { text = ''; }
   var q = 'Write the one scene line for the picture that goes with this Ancient Path article. The picture is a documentary photograph in the land series: real light, real stone, near-eastern ground, the age of the patriarchs (dry-laid stone, pegged timber, goat-hair cloth, clay, packed earth). One clear subject: a place or a plain object that carries the article\'s one idea. No person, or at most one small figure far off, seen from behind, carrying nothing. No words, no faces, nothing modern, nothing younger than the gate.\n'
-    + 'Answer with the line only, plain words, one sentence of at most 30 words, in the form: a single ... (place or object), (the light).\n\nTitle: ' + title + '\n\nArticle:\n' + text;
-  return String(apClaude_([{ type: 'text', text: q }], 200)).replace(/^["'\s]+|["'\s]+$/g, '').replace(/\s+/g, ' ').slice(0, 260);
+    + 'Answer with the line only, plain words, one sentence of at most 30 words, in the form: a single ... (place or object), (the light).\n'
+    + (prior ? 'An earlier scene failed the reviewer three times, so choose a different subject. The failed scene: ' + prior.scene + '. What the reviewer said: ' + String(prior.why || '').slice(0, 700) + ' Avoid those faults: no sawn or milled wood (no tables, chairs, doors, framed windows), no people near the camera; prefer rough stone, clay, cloth, rope, water or earth.\n' : '')
+    + '\nTitle: ' + title + '\n\nArticle:\n' + text;
+  var out = String(apClaude_([{ type: 'text', text: q }], 200)).replace(/^["'\s]+|["'\s]+$/g, '').replace(/\s+/g, ' ').slice(0, 260);
+  if (!out) apLog_('scene line blank', 'article text ' + text.length + ' characters read');
+  return out;
 }
 
 /* ---- 2. a Redraw: John's note becomes the next prompt ---- */
@@ -2064,7 +2070,7 @@ function apStep_(st, slug, t0) {
 /* A scene that still fails after the second redraw: one plain line on the desk, no picture, never shown. */
 function apFailed_(st, slug) {
   var s = st[slug], last = (s.log && s.log.length) ? s.log[s.log.length - 1].reasons.join(' ') : '';
-  s.phase = 'failed'; s.fails = (s.fails || 0) + 1; s.failedOn = Utilities.formatDate(new Date(), AP_PIC.TZ, 'yyyy-MM-dd');
+  s.why = last.slice(0, 900); s.phase = 'failed'; s.fails = (s.fails || 0) + 1; s.failedOn = Utilities.formatDate(new Date(), AP_PIC.TZ, 'yyyy-MM-dd');
   apDraftLine_(slug, 'No picture yet: three tries did not pass the reviewer, so none is shown. The scene was: ' + s.scene + '. The run tries again the next weekday.');
   apLog_('no picture for ' + slug, last);
 }
