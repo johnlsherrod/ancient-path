@@ -1,0 +1,109 @@
+{
+ "tokens": "tokens.json",
+ "fonts": "https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap",
+ "who": {
+  "note": "viewer",
+  "rule": "viewer"
+ },
+ "keep": {
+  "notes": "notes/{key}",
+  "choice": "notes/pic2-{key}",
+  "localNotes": "example-",
+  "localChoice": "example-pic-"
+ },
+ "nav": [
+  {
+   "href": "#start",
+   "label": "Your Read"
+  },
+  {
+   "href": "#pictures",
+   "label": "Pictures"
+  }
+ ],
+ "notes": {
+  "title": "Your Notes on {label}",
+  "hint": "Anything at all: a line that lands, a line that loses you, a claim you want checked, a Toolbox moment that teaches or one that gets in the way. Name the section if you can.",
+  "placeholder": "Type or talk. It keeps as you go.",
+  "rows": 6
+ },
+ "course": {
+  "name": "Example Course",
+  "slug": "example"
+ },
+ "date": "January 1, 2027",
+ "band": {
+  "eyebrow": "EXAMPLE SCHOOL · EXAMPLE COURSE",
+  "title": "Read the whole course as a reader will meet it",
+  "sub": "One sentence on what is left to decide on this page.",
+  "road": "<svg class=\"road\" viewBox=\"0 0 800 64\" preserveAspectRatio=\"xMidYMid meet\" role=\"img\" aria-label=\"The course road: all eight weeks read and edited\">\n<line x1=\"20\" y1=\"40\" x2=\"500\" y2=\"40\" stroke=\"{{token:earth}}\" stroke-width=\"3\"/>\n<line x1=\"500\" y1=\"40\" x2=\"780\" y2=\"40\" stroke=\"{{token:earth}}\" stroke-width=\"3\"/>\n<circle cx=\"20\" cy=\"40\" r=\"6\" fill=\"{{token:night}}\" stroke=\"{{token:earth}}\" stroke-width=\"2\"/><circle cx=\"129\" cy=\"40\" r=\"6\" fill=\"{{token:night}}\" stroke=\"{{token:earth}}\" stroke-width=\"2\"/><circle cx=\"237\" cy=\"40\" r=\"6\" fill=\"{{token:night}}\" stroke=\"{{token:earth}}\" stroke-width=\"2\"/><circle cx=\"346\" cy=\"40\" r=\"6\" fill=\"{{token:night}}\" stroke=\"{{token:earth}}\" stroke-width=\"2\"/><circle cx=\"454\" cy=\"40\" r=\"6\" fill=\"{{token:night}}\" stroke=\"{{token:earth}}\" stroke-width=\"2\"/><circle cx=\"563\" cy=\"40\" r=\"6\" fill=\"{{token:night}}\" stroke=\"{{token:earth}}\" stroke-width=\"2\"/><circle cx=\"672\" cy=\"40\" r=\"6\" fill=\"{{token:night}}\" stroke=\"{{token:earth}}\" stroke-width=\"2\"/><circle cx=\"780\" cy=\"40\" r=\"6\" fill=\"{{token:night}}\" stroke=\"{{token:earth}}\" stroke-width=\"2\"/>\n<circle class=\"lampdot\" cx=\"780\" cy=\"40\" r=\"9\" fill=\"{{token:lamp-on-night}}\"/><circle cx=\"780\" cy=\"40\" r=\"20\" fill=\"{{token:lamp-glow}}\" opacity=\".18\"/>\n</svg>"
+ },
+ "hero": "<h2>Start Here</h2>\n<p>One short paragraph telling the reader what this page is and what to do first.</p>\n<p><a class=\"go\" href=\"#pictures\">Choose the pictures</a></p>",
+ "cover": {
+  "file": "pictures/example.svg",
+  "alt": "A plain example picture: a lamp over open ground.",
+  "kicker": "0 · The course page, as it is live today",
+  "title": "Example Course",
+  "blurb": "<p>One line about the course.</p>",
+  "stripAlt": "Course page"
+ },
+ "pictures": {
+  "heading": "The Story in Pictures",
+  "places": [
+   {
+    "key": "week-1",
+    "label": "Week 1",
+    "unit": "week-1",
+    "review": {
+     "ran": true,
+     "on": "2027-01-01"
+    },
+    "takes": [
+     {
+      "n": 1,
+      "file": "pictures/example.svg",
+      "passed": true,
+      "reason": null
+     },
+     {
+      "n": 2,
+      "file": "pictures/example.svg",
+      "passed": false,
+      "reason": null
+     }
+    ],
+    "pick": {
+     "take": 1,
+     "reason": "One plain sentence saying why this take is ours."
+    }
+   },
+   {
+    "key": "week-2",
+    "label": "Week 2",
+    "unit": "week-2",
+    "review": {
+     "ran": false,
+     "on": null
+    },
+    "takes": [],
+    "pick": null
+   }
+  ]
+ },
+ "units": [
+  {
+   "key": "week-1",
+   "label": "Week 1",
+   "html": "<p class=\"eyebrow\">EXAMPLE COURSE · WEEK 1</p><h2>Week One Title</h2><p>The unit text goes here as HTML. Put <code>data-place=\"week-1\"</code> on a figure to place its pictures there.</p><figure data-place=\"week-1\"></figure>"
+  },
+  {
+   "key": "week-2",
+   "label": "Week 2",
+   "html": "<p class=\"eyebrow\">EXAMPLE COURSE · WEEK 2</p><h2>Week Two Title</h2><p>This week's review has not run, so its place shows the honest \"being drawn\" line and no pick.</p><figure data-place=\"week-2\"></figure>"
+  }
+ ],
+ "footer": [
+  "Sources: list the files and versions this page was drawn from.",
+  "If it can't wait: call or text 988."
+ ]
+}
