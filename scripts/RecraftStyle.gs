@@ -1,4 +1,4 @@
-/* AP-HOUSE-STYLE build 1.13.4 (the picture run, Nov 28, 2026; the sections below are numbered by their own build, 1.3 to 1.13.4) · Ancient Path Biblical Coaching
+/* AP-HOUSE-STYLE build 1.13.5 (the picture run, Nov 28, 2026; the sections below are numbered by their own build, 1.3 to 1.13.5) · Ancient Path Biblical Coaching
    Lives in the "Anthropic Key" Apps Script project beside Code.gs and RecraftCord.gs.
    Reads RECRAFT_API_TOKEN from Script Properties. Never holds a key itself.
 
@@ -1790,7 +1790,7 @@ function bfoyGemEdit() {
    Run apPictureSetup once to set the 6:30 AM Central trigger; run articlePictureNow to run it on any day.
    WHAT MOVES TO THE PLATFORM: apPhoto_ and apGate_ move as they are (the platform's picture step calls the same two); the card
    writing and the Pieces tab are rebuilt against the platform's own records. */
-var AP_BUILD = '1.13.4'; // 1.13.4: Claude is given room to think before it answers (a short limit left the scene line and some reviews blank). // 1.13.3: the article's words are read through the Docs text export (the earlier read returned nothing). // 1.13.1: a scene line that comes back blank is never drawn from; the run asks again, and if it is still blank the article waits for the next run. 1.13.2: after a scene fails the reviewer three times, the next run asks Claude for a different scene that avoids what failed
+var AP_BUILD = '1.13.5'; // 1.13.5: the reason on a card reads as plain words (no "Passes:" label, no "Take 2", no doubled period). 1.13.4: Claude is given room to think before it answers (a short limit left the scene line and some reviews blank). // 1.13.3: the article's words are read through the Docs text export (the earlier read returned nothing). // 1.13.1: a scene line that comes back blank is never drawn from; the run asks again, and if it is still blank the article waits for the next run. 1.13.2: after a scene fails the reviewer three times, the next run asks Claude for a different scene that avoids what failed
 var AP_PIC = {
   FD_SHEET: '1aKaSP8R4kn-UrVBMzuoEXJ9yQll1oB3p3Z_64Icmrvw',     // Front Desk sheet: Actions tab, To Claude tab
   GUIDE_SHEET: '1q5vIDFVLYMPai_J2cPnSYgeFwdui141xYLsaCMeNh1g',  // Guide sheet: Pieces tab, Log tab
@@ -2083,7 +2083,7 @@ function apStep_(st, slug, t0) {
 function apFailed_(st, slug) {
   var s = st[slug], last = (s.log && s.log.length) ? s.log[s.log.length - 1].reasons.join(' ') : '';
   s.why = last.slice(0, 900); s.phase = 'failed'; s.fails = (s.fails || 0) + 1; s.failedOn = Utilities.formatDate(new Date(), AP_PIC.TZ, 'yyyy-MM-dd');
-  apDraftLine_(slug, 'No picture yet: three tries did not pass the reviewer, so none is shown. The scene was: ' + s.scene + '. The run tries again the next weekday.');
+  apDraftLine_(slug, 'No picture yet: three tries did not pass the reviewer, so none is shown. The scene was: ' + String(s.scene).replace(/[.\s]+$/, '') + '. The run tries again the next weekday.');
   apLog_('no picture for ' + slug, last);
 }
 
@@ -2105,12 +2105,20 @@ function apFinish_(st, slug, pick) {
   if (pr < 0) throw new Error('the Pieces row for ' + slug + ' is gone');
   pcs.getRange(pr, H['picture'] + 1).setValue(s.name);
   s.card = 'art:' + slug + ':' + s.attempt;
-  var reason = pick.reason;
+  var reason = apTidy_(pick.reason);
   apDraftLine_(slug, 'Picture (picked by the picture run, passed the reviewer): ' + s.name + '.jpg — ' + reason + ' The picture card has it full size, with Approve and Redraw.');
   apAddArtCard_(slug, s, reason);
   s.phase = 'done'; s.pickedAt = Utilities.formatDate(new Date(), AP_PIC.TZ, 'yyyy-MM-dd'); s.shelved = false;
   apLog_('picked ' + slug, s.name + '.jpg on try ' + pick.round + ': ' + reason);
   return 'picked ' + s.name;
+}
+
+/* The reviewer's reason is shown to John as written for a card: no "Passes:" label, no "Take 2" (one picture is shown), a capital first, one full stop at the end. */
+function apTidy_(reason) {
+  var r = String(reason || '').replace(/^\s*Passes(?: every test)?:\s*/i, '').replace(/\bTake \d+['\u2019]s\b/g, 'Its').replace(/\b[Tt]ake \d+\b/g, 'this take').replace(/^\s*this take\b/, 'This take').trim();
+  if (!r) return 'It passed every test.';
+  r = r.charAt(0).toUpperCase() + r.slice(1);
+  return r.replace(/[.\s]+$/, '') + '.';
 }
 
 function apName_(slug, attempt) {
@@ -2163,7 +2171,7 @@ function apAddArtCard_(slug, s, reason) {
   for (var c = 0; c < n; c++) row.push('');
   set('key', key); set('first seen', new Date()); set('owner', 'John'); set('do this', 'Approve the picture — ' + s.title);
   set('for', s.title);
-  set('because', reason + ' Scene: ' + s.scene + '. It passed a reviewer who did not draw it (wall, documentary, age, people, one subject, no words, the scene\'s must-have)' + (s.pick && s.pick.round > 1 ? ', on try ' + s.pick.round : '') + '. The link opens it full size.');
+  set('because', reason + ' Scene: ' + String(s.scene).replace(/[.\s]+$/, '') + '. It passed a reviewer who did not draw it (wall, documentary, age, people, one subject, no words, the scene\'s must-have)' + (s.pick && s.pick.round > 1 ? ', on try ' + s.pick.round : '') + '. The link opens it full size.');
   set('link', AP_PIC.RAW + s.name + '.jpg'); set('status', 'open'); set('mark done by hand', false); set('rule', 'R12'); set('choices', 'acts');
   A.sh.getRange(A.sh.getLastRow() + 1, 1, 1, n).setValues([row]);
 }
