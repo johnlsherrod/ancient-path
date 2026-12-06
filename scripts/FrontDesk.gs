@@ -1,4 +1,12 @@
 /**
+ * Ancient Path — Front Desk · build 57 · Tuesday Email 1 (Dec 6, 2026; the shape John ruled Dec 2, 2026 in the chat "Breaking Free reminder emails", the Weeks 10 to 12 lines ruled in the Dec 6 build task). Built on the live build 56, read back from the Google Drive connector (byte for byte scripts/FrontDesk.gs on main), so everything in 56 is kept.
+ *   1. The Tuesday email has a second shape: the week's hook line first, the one ask, Join at the hour, next Wednesday's title, the Zoom room if the session card will not open, signed John. The subject is unchanged (Week N · Title · tomorrow, 7:00 PM). A last week reads its closing line from the Weeks tab before the signature and names no next Wednesday.
+ *   2. The words live on the Weeks tab, never in this file: the hook line (a column named "hook line"), the one ask (the existing column "facilitator's one ask"; a piece named in it opens that piece), the closing line (a column named "closing line"). The Zoom room lives on the Rooms tab (new column "zoom address").
+ *   3. The live send keeps the OLD email until Config "reminder shape" reads new (a row for a Tuesday John has not ruled stays old). A week with no hook line sends the old email and says so on the triage list. sendRoomReminderTest always builds the new shape, to john@ only, subject marked [TEST].
+ *   4. Not in this build, by ruling: no one-tap reply, no link tags (both wait for January). The old email's own check-in and readings lines are not in the new shape.
+ *   Moves to the platform as it is: the email's shape and the four Weeks and Rooms columns it reads. Rebuilt there: nothing. Paste, Save. The Tuesday timer runs the saved code, so no deploy is needed for this script.
+ */
+/**
  * Ancient Path — Front Desk · build 56 · Links in Words (AP-LINK 1, ruled Nov 20, 2026; Nov 25, 2026 with Research reader 13.19 and Notices.gs N14). Built on the live build 55, read back from the Google Drive connector, so everything in 55 is kept.
  *   1. One function sends every email that carries a link: apSend_ (the same source, word for word, as the Research reader's). The plain-text copy keeps the address alone on its own line; the html body holds it in a few words (Open Your Page, Open the Front Desk, Open Before We Meet, Open your questions...). A person's own words are never turned into a link (apLit_).
  *   2. Changed sends: the weekly room email (Your Page and the course, in the sentence), the answers reminder, the agreement and answers asks from the desk, the referral ask, the wait-list welcome, the seat email, a note to the room, the facilitator notes, the story decision note, the triage mail (MailApp, same words) and Email him instead (Notices.gs). The contact-form reply (contactSend_) is the presser's own typed words and is left as typed; the sign-in code has no link.
@@ -668,7 +676,7 @@
  */
 
 const FD = {
-  BUILD: '56',
+  BUILD: '57',
   OWN: [{ email: 'john@ancientpathcoaching.com', name: 'John Sherrod' }, { email: 'johnsherrodtest@gmail.com', name: 'John Sherrod' }], // build 39: our own addresses, which an admin may press Text him on (isOurs_ keeps them off the Roster and out of every count)
   SHEET_ID: '1aKaSP8R4kn-UrVBMzuoEXJ9yQll1oB3p3Z_64Icmrvw',
   SIGNALS_SHEET_ID: '1s79xljKjt-sYCZin0-oRFp5swxcETS0a4gzr126_Dns',
@@ -704,7 +712,7 @@ const FD = {
     Moves:    ['key','signal','from','move','owner','due','check','status','written','written by','note','link'],
     Names:    ['email','name','added','by'],
     Words:    ['address','old title','old description','new title','new description','approved','installed','note'],
-    Rooms:    ['room','kind','meets','first night','weeks','course','notes folder id','added','note'],
+    Rooms:    ['room','kind','meets','first night','weeks','course','notes folder id','added','note','zoom address'],
     Notes:    ['email','note','written','by'],
     Handled:  ['email','kind','handled','by','note']
   },
@@ -869,6 +877,7 @@ function readConfig_() {
     reminderOn: String(c['reminder'] || 'yes').toLowerCase().startsWith('y'),
     cohortWeeks: Number(c['cohort weeks'] || 12),
     reminderCc: String(c['reminder cc'] || 'jason@ancientpathcoaching.com').trim(),
+    reminderShapeNew: String(c['reminder shape'] || 'old').trim().toLowerCase() === 'new', // build 57: the live Tuesday send uses the new shape only when this row reads new
     // build 12 — the Before We Meet answers
     answersFrom: c['answers asked from'] ? toDate_(c['answers asked from']) : null,
     answersWaitDays: Number(c['answers wait days'] || 4),
@@ -3353,6 +3362,11 @@ function ensureBuild19_(ss) {
     wk.getRange(2, 2, 200, 1).setNumberFormat('ddd mmm d, yyyy');
     wk.getRange(2, 1, 200, 7).setVerticalAlignment('top').setWrap(true);
   }
+  const wk2 = ss.getSheetByName('Weeks'); // build 57: the two columns the Tuesday email reads, added by name at the end of the header row when missing
+  if (wk2) {
+    const hdr = wk2.getRange(1, 1, 1, Math.max(1, wk2.getLastColumn())).getValues()[0].map(h => String(h).trim());
+    ['hook line', 'closing line'].forEach(h => { if (hdr.indexOf(h) < 0) { hdr.push(h); if (wk2.getMaxColumns() < hdr.length) wk2.insertColumnsAfter(wk2.getMaxColumns(), hdr.length - wk2.getMaxColumns()); wk2.getRange(1, hdr.length).setValue(h); } });
+  }
   const pc = ss.getSheetByName('Pieces');
   if (pc && pc.getLastRow() < 2) {
     const now = new Date();
@@ -4480,6 +4494,7 @@ function ensureConfig_() {
   const at = {};
   for (let i = 1; i < data.length; i++) if (data[i][0]) at[String(data[i][0]).trim()] = i;
   const want = [
+    ['reminder shape', 'old', 'old = the Tuesday email as it was; new = the shape ruled Dec 2, 2026 (hook line first). The live send changes only when this reads new, and a week with no hook line on the Weeks tab sends the old email either way. The test send always uses the new shape.'],
     ['answers asked from', dayStamp_(), 'The day the Before We Meet piece went live. Only men whose agreement is dated on or after it are asked for answers (the card and the reminder). Clear it to turn both off; set it earlier to ask earlier men.'],
     ['answers wait days', 4, 'Days after the signed agreement before "Ask him for his answers" shows on the lane.'],
     ['answers reminder', 'yes', 'yes/no. One reminder email from john@ to a man who signed the agreement and has no answers. Once, never twice.'],
@@ -4665,6 +4680,37 @@ function weeklyBody_(c, mine) {
   return L.join('\n').replace(/\n{3,}/g, '\n\n');
 }
 /**
+ * build 57: the week's one ask with each piece it names as words that open that piece. A piece the ask does not name is left out; an ask that already carries a link is used as written.
+ * The pieces come from the Weeks row's "piece introduced" and "piece address", paired in order.
+ */
+function askLinked_(week) {
+  const ask = week ? String(week["facilitator's one ask"] || '').trim() : '';
+  if (!ask || ask.indexOf('](') >= 0) return ask;
+  const names = String(week['piece introduced'] || '').trim().split(/\s*,\s*then\s+|\s*,\s*|\s+then\s+|\s+and\s+/).filter(Boolean);
+  const addrs = String(week['piece address'] || '').split(/\s*\n\s*/).map(s => s.trim()).filter(s => /^https?:\/\//.test(s));
+  if (!names.length || names.length !== addrs.length) return ask;
+  let out = ask;
+  names.forEach((nm, i) => { const at = out.indexOf(nm); if (at >= 0) out = out.slice(0, at) + '[' + nm + '](' + addrs[i] + ')' + out.slice(at + nm.length); });
+  return out;
+}
+/**
+ * build 57: the Tuesday email in the shape ruled Dec 2, 2026. c = { first, n, total, course, courseId, day, time, week, nextN, nextTitle, zoom }.
+ * Order: the hook line, the one ask, Join at the hour, next Wednesday's title, the Zoom room, the closing line (when the Weeks row has one), John.
+ * Every line but the Join line and the two fixed sentences is read from the Weeks tab or the Rooms tab.
+ */
+function weeklyBodyNew_(c) {
+  const wk = c.week || {};
+  const hook = String(wk['hook line'] || '').trim(), ask = askLinked_(wk), close = String(wk['closing line'] || '').trim();
+  const L = [c.first + ',', '', hook, ''];
+  if (ask) L.push(ask, '');
+  L.push('Tomorrow' + (c.time ? ' at ' + c.time + ' Central' : '') + ', open [' + String(c.course).replace(/[\[\]()]/g, '') + '](' + SITE_ + '/path-player?courseid=' + c.courseId + ") and press Join on this week's session card.", '');
+  if (c.nextN && c.nextTitle) L.push('Next ' + c.day + ' is Week ' + c.nextN + ', ' + c.nextTitle + '.', '');
+  if (c.zoom) L.push("If the session card won't open, [join the Zoom room](" + c.zoom + ').', '');
+  if (close) L.push(close, '');
+  L.push('John');
+  return L.join('\n').replace(/\n{3,}/g, '\n\n');
+}
+/**
  * What each man's own This Week carries, from the SAME answer Your Page reads: the Research reader's road answer (v11 and the readings), asked
  * through its read-only "week_lines" action so nothing is written for him (the page's own call stamps his visit and hands him pieces).
  * Returns { by: { email: { check, readings, minutes } }, error }. A man the answer cannot be read for is simply absent: he gets the week-level version.
@@ -4738,6 +4784,13 @@ function sendRoomWeek_(ss, cfg, rm, night, test) {
     n: Number(week['week']), total: rm.weeks || Number(week['week']), course: rm.room.split(/\s+[—–-]\s+/)[0].trim(), courseId: rm.course || cfg.courseId,
     title: weekTitle_(week), day: info.day, time: info.time, facil: facilitatorName_(ss, rm), week: week, coming: comingUp_(ss, rm, week)
   };
+  const nextRow = roomWeeks_(ss, rm).filter(r => Number(r['week']) > base.n)[0] || null; // build 57: next Wednesday's title, from the next row of the same room
+  base.nextN = nextRow ? Number(nextRow['week']) : 0; base.nextTitle = nextRow ? weekTitle_(nextRow) : ''; base.zoom = rm.zoom || '';
+  const hookOk = !!String(week['hook line'] || '').trim();
+  const useNew = hookOk && (test || cfg.reminderShapeNew); // the new shape: always in the test, in the live send only when Config "reminder shape" reads new, and never for a week with no hook line
+  if (!hookOk && (test || cfg.reminderShapeNew)) alert_('The Tuesday email for ' + rm.room + ' ' + night + ' has no hook line on the Weeks tab, so it goes in the old shape.');
+  if (useNew && !base.zoom) alert_('The Tuesday email for ' + rm.room + ' ' + night + ' has no zoom address on the Rooms tab, so it goes without the Zoom room line.');
+  const bodyFor_ = (first, mine) => useNew ? weeklyBodyNew_(Object.assign({ first: first }, base)) : weeklyBody_(Object.assign({ first: first }, base), mine);
   const subject = (test ? '[TEST] ' : '') + 'Week ' + base.n + ' · ' + base.title + ' · tomorrow' + (info.time ? ', ' + info.time : '');
   const me = Session.getEffectiveUser().getEmail();
   const opts = { name: 'John Sherrod' };
@@ -4745,15 +4798,15 @@ function sendRoomWeek_(ss, cfg, rm, night, test) {
   if (test) {
     // the man: the first one whose own This Week carries something, else the first man in the room
     let pick = men[0], mine = null, err = '';
-    for (let i = 0; i < men.length; i++) {
+    for (let i = 0; i < men.length && !useNew; i++) { // build 57: the new shape carries no per-man lines, so it reads none
       const pl = personalLines_([men[i].email]);
       if (pl.error && !err) err = pl.error;
       const m = pl.by[men[i].email];
       if (m && (m.check || m.readings)) { pick = men[i]; mine = m; break; }
       if (m && i === 0) mine = m;
     }
-    apSend_(me, subject, weeklyBody_(Object.assign({ first: pick.first }, base), mine), opts);
-    if (sends) append_(sends, [[new Date(), 'Room reminder (test)', subject, me + ' only', 0, 'as for ' + night + ' · built for ' + pick.first + ' · ' + (mine ? (mine.check ? 'check-in line' : 'no check-in line') + ', ' + (mine.readings ? 'readings line' : 'no readings line') : 'week-level version' + (err ? ' (' + err + ')' : ''))]]);
+    apSend_(me, subject, bodyFor_(pick.first, mine), opts);
+    if (sends) append_(sends, [[new Date(), 'Room reminder (test)', subject, me + ' only', 0, 'as for ' + night + ' · built for ' + pick.first + ' · ' + (useNew ? 'new shape' : mine ? (mine.check ? 'check-in line' : 'no check-in line') + ', ' + (mine.readings ? 'readings line' : 'no readings line') : 'week-level version' + (err ? ' (' + err + ')' : ''))]]);
     Logger.log('Test sent to ' + me + ' for ' + pick.first + '.');
     return;
   }
@@ -4761,14 +4814,14 @@ function sendRoomWeek_(ss, cfg, rm, night, test) {
   const roomKey = rm.room.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40);
   const skey = (email) => 'reminderSent:' + roomKey + ':' + night + ':' + email;
   const todo = men.filter(m => !props.getProperty(skey(m.email)));
-  const pl = personalLines_(todo.map(m => m.email));
+  const pl = useNew ? { by: {}, error: '' } : personalLines_(todo.map(m => m.email));
   if (pl.error) alert_('The weekly email for ' + rm.room + ' (' + night + ') could not read some or all of the men\'s own This Week, so they got the week-level version: ' + pl.error);
   let sent = 0, personal = 0;
   const failed = [];
   todo.forEach(m => {
     const mine = pl.by[m.email] || null;
     try {
-      apSend_(m.email, subject, weeklyBody_(Object.assign({ first: m.first }, base), mine), opts);
+      apSend_(m.email, subject, bodyFor_(m.first, mine), opts);
       props.setProperty(skey(m.email), new Date().toISOString());
       sent++;
       if (mine && (mine.check || mine.readings)) personal++;
@@ -4779,14 +4832,14 @@ function sendRoomWeek_(ss, cfg, rm, night, test) {
     if (props.getProperty(skey(addr))) return;
     const p = people.find(x => String(x['email'] || '').toLowerCase().trim() === addr);
     try {
-      apSend_(addr, subject, weeklyBody_(Object.assign({ first: (p && firstOf_(p['name'])) || firstFromEmail_(addr) }, base), null), opts);
+      apSend_(addr, subject, bodyFor_((p && firstOf_(p['name'])) || firstFromEmail_(addr), null), opts);
       props.setProperty(skey(addr), new Date().toISOString());
     } catch (e) { failed.push(addr + ' (' + e + ')'); }
   });
   if (failed.length) alert_('Room reminder: ' + failed.length + ' email(s) for ' + rm.room + ' on ' + night + ' did not send: ' + failed.join('; ') + '. Run sendRoomReminder again today to send only the ones left.');
   else props.setProperty('reminderSent:' + night, new Date().toISOString());
   if (sends && (sent || failed.length)) append_(sends, [[new Date(), 'Room reminder', subject, 'one each from ' + me + (copies.length ? ' · week-level copy to ' + copies.join(', ') : ''), sent,
-    'for the session on ' + night + ' · ' + personal + ' of ' + sent + ' with his own lines' + (failed.length ? ' · ' + failed.length + ' not sent' : '')]]);
+    'for the session on ' + night + (useNew ? ' · new shape' : ' · ' + personal + ' of ' + sent + ' with his own lines') + (failed.length ? ' · ' + failed.length + ' not sent' : '')]]);
   Logger.log('Reminder sent to ' + sent + ' men, ' + personal + ' with their own lines' + (failed.length ? ', ' + failed.length + ' failed' : '') + '.');
 }
 /** The Weeks row for a night (yyyy-MM-dd) in one room's own weeks, or null. */
@@ -6126,7 +6179,8 @@ function rooms_(ss) {
   return sh ? rows_(sh).filter(r => r['room']).map(r => ({
     room: String(r['room']).trim(), word: roomWord_(r['room']), kind: String(r['kind'] || 'cohort').toLowerCase(), meets: String(r['meets'] || ''),
     firstNight: nightDate_(r['first night']) ? dayOf_(nightDate_(r['first night'])) : '', // build 28.3: a date or a day in words
-    weeks: Number(r['weeks'] || 0), course: String(r['course'] || '').trim(), folder: String(r['notes folder id'] || '').trim()
+    weeks: Number(r['weeks'] || 0), course: String(r['course'] || '').trim(), folder: String(r['notes folder id'] || '').trim(),
+    zoom: /^https:\/\//.test(String(r['zoom address'] || '').trim()) ? String(r['zoom address']).trim() : '' // build 57: the room's Zoom meeting, for the Tuesday email's fallback line
   })) : [];
 }
 /** The men of a room, from the Room tab (its room cell, or the cohort name when blank). */
