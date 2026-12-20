@@ -1,0 +1,2126 @@
+<!-- AP-BWM-v1 · build 9 (11 Oct 2026; build 9: the form now sends a man straight here instead of a Jotform thank-you page; when he arrives that way (from=form on the link) one line under the title says "Your agreement is in. Now, your questions." Build 8: the pick list under "Is there something from your life…" is the ten reasons men come to us (John's words), and a man may tap more than one; "Nothing yet" clears the others. Build 7.1: the small label reads "Saved so far" after a save partway. Build 7: the piece locks only after Finish — a man who saves partway comes back to his answers open, and the saved view says "Saved so far. Come back any time and go on from where you stopped." Build 6: until a man taps what he is here for, the page shows only that question and its three boxes — the questions, the step row and the answers-so-far box open when he taps one, so there is no gate to read; a man arriving with his door on the link never sees the step. Build 5: a man who presses Save partway and does not sign in is no longer stranded on the finished view — its note says his words are kept on this page so far and what to do, and "Edit" reads "Back to the questions" and returns him to the part he was on. Build 4: the progress line under "Part 1 of 5" is back — the site editor drops an empty div on save, so the line and its fill were stripped at install and the step code failed on the missing fill before it reached the next part; that is why Next and the door gate did nothing. The fill now carries a zero-height rule so it survives (the same trick bwmParts uses), and the code tolerates its absence. Build 3: every scroll-to lands its target just under the sticky top bar instead of behind it (the site scrolls inside its own box), the "tap what you are here for" line shows beside the three boxes where the page lands, and a line under the question says one tap is needed to go on; build 2 (9 Oct): the piece says "our team", never two names — the team will grow) — Before We Meet as a Your Story piece on the engine. The seat: a man to the one who will sit with him. our team reads it before they meet; no one else does, nothing is published. Five parts: Why I came · The area · If nothing changes · If it turned · Where you are with God. The twelve questions word for word from the paper form. The door (one-on-one · Breaking Free · a confessional community) comes on the link, or he taps it; a Breaking Free man answers the first question and the last. Finish needs the first and the last. A confirmed save of a finished piece sends a copy to the Front Desk; after it the first answers stay as written and he can Add to it (Since we met). -->
+    <div class="ew-root" id="bwmRoot">
+        <style>
+            .ew-root {
+                --e-navy: #1F2A44;
+                --e-bronze: #B8945F;
+                --e-paper: #FBF9F5;
+                --e-rule: #E2DCD1;
+                --e-ink: #2B3040;
+                --e-quiet: #6B7280;
+                --e-serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+                --e-sans: 'Source Sans 3', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+                all: initial;
+                font-family: var(--e-sans) !important;
+                color: var(--e-ink) !important;
+                display: block;
+                box-sizing: border-box;
+                max-width: 720px;
+                margin: 0 auto;
+                padding: 28px 20px 48px;
+                text-align: left;
+                line-height: 1.5 !important;
+                -webkit-font-smoothing: antialiased
+            }
+
+            .ew-root * {
+                box-sizing: border-box;
+                text-align: left
+            }
+
+            .ew-top-nav {
+                margin: 0 0 18px
+            }
+
+            .ew-page-link {
+                font: 600 13px/1.4 var(--e-sans) !important;
+                color: var(--e-navy) !important;
+                text-decoration: none;
+                border-bottom: 1px solid var(--e-rule);
+                padding-bottom: 1px
+            }
+
+            .ew-page-link:hover {
+                border-bottom-color: var(--e-bronze)
+            }
+
+            .ew-eyebrow {
+                font: 600 12px/1.4 var(--e-sans);
+                letter-spacing: .22em;
+                text-transform: uppercase;
+                color: var(--e-bronze);
+                margin: 0 0 10px
+            }
+
+            .ew-h1 {
+                font: 600 36px/1.15 var(--e-serif);
+                color: var(--e-navy);
+                margin: 0 0 14px
+            }
+
+            .ew-from-form {
+                font: 600 17px/1.5 var(--e-sans);
+                color: var(--e-navy);
+                margin: 0 0 10px
+            }
+
+            .ew-from-form[hidden] {
+                display: none
+            }
+
+            .ew-lede {
+                font: 400 18px/1.55 var(--e-sans);
+                margin: 0 0 10px
+            }
+
+            .ew-safe {
+                font: 400 15px/1.5 var(--e-sans);
+                color: var(--e-quiet);
+                margin: 0 0 26px;
+                padding-left: 12px;
+                border-left: 2px solid var(--e-bronze)
+            }
+
+            .ew-progress {
+                display: flex;
+                justify-content: space-between;
+                font: 600 12px/1.4 var(--e-sans);
+                letter-spacing: .12em;
+                text-transform: uppercase;
+                color: var(--e-quiet);
+                margin: 0 0 6px
+            }
+
+            .ew-track {
+                height: 2px;
+                background: var(--e-rule);
+                margin: 0 0 22px
+            }
+
+            .ew-fill {
+                height: 2px;
+                width: 0%;
+                background: var(--e-bronze);
+                transition: width .45s ease
+            }
+
+            .ew-part {
+                display: none;
+                padding: 6px 0 18px 16px;
+                border-left: 2px solid var(--e-bronze)
+            }
+
+            .ew-part.is-active {
+                display: block
+            }
+
+            .ew-part-title {
+                font: 600 26px/1.2 var(--e-serif);
+                color: var(--e-navy);
+                margin: 0 0 4px
+            }
+
+            .ew-part-scene {
+                font: italic 400 16px/1.5 var(--e-serif);
+                color: var(--e-quiet);
+                margin: 0 0 6px
+            }
+
+            .ew-part-frame {
+                font: 400 15px/1.5 var(--e-sans);
+                color: var(--e-ink);
+                margin: 0 0 16px;
+                padding: 10px 12px;
+                background: var(--e-paper);
+                border: 1px solid var(--e-rule)
+            }
+
+            .ew-slot {
+                margin: 0 0 20px
+            }
+
+            .ew-root.bwm-nodoor .ew-slot,
+            .ew-root.bwm-nodoor .ew-nav,
+            .ew-root.bwm-nodoor .ew-gate,
+            .ew-root.bwm-nodoor #bwmDraftPanel,
+            .ew-root.bwm-nodoor .ew-progress,
+            .ew-root.bwm-nodoor .ew-track {
+                display: none !important
+            }
+
+            .ew-slot-name {
+                font: 600 18px/1.3 var(--e-serif);
+                color: var(--e-navy);
+                margin: 0 0 2px
+            }
+
+            .ew-slot-scene {
+                font: italic 400 14px/1.45 var(--e-serif);
+                color: var(--e-quiet);
+                margin: 0 0 4px
+            }
+
+            .ew-slot-prompt {
+                font: 400 16px/1.5 var(--e-sans);
+                margin: 0 0 4px
+            }
+
+            .ew-slot-shape {
+                font: 400 13px/1.4 var(--e-sans);
+                color: var(--e-quiet);
+                margin: 0 0 8px
+            }
+
+            .ew-slot-shape b {
+                font-weight: 600;
+                color: var(--e-ink)
+            }
+
+            .ew-in,
+            .ew-area {
+                display: block;
+                width: 100%;
+                padding: 10px 12px;
+                font: 400 17px/1.5 var(--e-sans);
+                color: var(--e-ink);
+                background: var(--e-paper);
+                border: 1px solid var(--e-rule);
+                border-radius: 2px;
+                outline: none
+            }
+
+            .ew-area {
+                min-height: 84px;
+                resize: vertical
+            }
+
+            .ew-in:focus,
+            .ew-area:focus {
+                border-color: var(--e-bronze)
+            }
+
+            .ew-line {
+                display: block;
+                position: relative;
+                width: 100%;
+                padding: 10px 12px;
+                background: var(--e-paper);
+                border: 1px solid var(--e-rule);
+                border-radius: 2px
+            }
+
+            .ew-line:focus-within {
+                border-color: var(--e-bronze)
+            }
+
+            .ew-stem {
+                position: absolute;
+                left: 12px;
+                top: 10px;
+                font: 400 17px/1.5 var(--e-serif);
+                color: var(--e-quiet);
+                white-space: nowrap;
+                pointer-events: none
+            }
+
+            .ew-root textarea.ew-rest {
+                display: block;
+                width: 100%;
+                min-width: 0;
+                border: 0 !important;
+                outline: none !important;
+                box-shadow: none !important;
+                background: transparent !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                border-radius: 0 !important;
+                resize: none;
+                overflow: hidden;
+                font: 400 17px/1.5 var(--e-serif) !important;
+                color: var(--e-ink) !important;
+                min-height: 1.5em;
+                height: auto
+            }
+
+            .ew-rest::placeholder {
+                color: #B9B2A6;
+                font-style: italic
+            }
+
+            .ew-root textarea.ew-editor {
+                display: none;
+                width: 100%;
+                min-height: 360px;
+                padding: 14px 16px !important;
+                font: 400 18px/1.55 var(--e-serif) !important;
+                color: var(--e-ink) !important;
+                background: #fff !important;
+                border: 1px solid var(--e-bronze) !important;
+                border-radius: 2px !important;
+                box-shadow: none !important;
+                outline: none !important;
+                resize: vertical;
+                white-space: pre-wrap
+            }
+
+            .ew-root textarea.ew-editor.is-active {
+                display: block
+            }
+
+            .ew-poem.is-hidden {
+                display: none
+            }
+
+            .ew-nav {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 10px;
+                align-items: center;
+                margin: 8px 0 0 18px
+            }
+
+            .ew-btn {
+                font: 600 14px/1 var(--e-sans) !important;
+                padding: 13px 22px;
+                border-radius: 2px;
+                border: 1px solid transparent;
+                cursor: pointer;
+                transition: background-color .15s ease, border-color .15s ease, color .15s ease
+            }
+
+            .ew-btn-primary {
+                background: var(--e-navy);
+                color: #fff !important;
+                text-decoration: none !important
+            }
+
+            .ew-btn-primary:hover {
+                background: #2C3B5E
+            }
+
+            .ew-btn-ghost {
+                background: transparent;
+                color: var(--e-navy) !important;
+                border-color: var(--e-rule)
+            }
+
+            .ew-btn-ghost:hover,
+            .ew-btn-ghost:focus {
+                background: var(--e-navy);
+                color: #fff !important;
+                border-color: var(--e-navy)
+            }
+
+            .ew-btn[disabled] {
+                opacity: .55;
+                cursor: default
+            }
+
+            .ew-spacer {
+                flex: 1
+            }
+
+            .ew-gate {
+                font: 400 14px/1.5 var(--e-sans);
+                color: var(--e-quiet);
+                margin: 10px 0 0 18px;
+                min-height: 1em
+            }
+
+            .ew-gate.bwm-door-gate {
+                margin: 8px 0 0;
+                color: var(--e-navy);
+                font-weight: 600;
+                min-height: 0
+            }
+
+            .ew-panel {
+                background: var(--e-paper);
+                border: 1px solid var(--e-rule);
+                padding: 22px 24px;
+                margin: 26px 0 0
+            }
+
+            .ew-panel-head {
+                font: 600 12px/1.4 var(--e-sans);
+                letter-spacing: .18em;
+                text-transform: uppercase;
+                color: var(--e-bronze);
+                margin: 0 0 14px
+            }
+
+            .ew-poem {
+                font: 400 18px/1.55 var(--e-serif);
+                color: var(--e-ink);
+                white-space: pre-wrap;
+                margin: 0
+            }
+
+            .ew-poem p {
+                font: inherit !important;
+                color: inherit;
+                line-height: inherit
+            }
+
+            .ew-poem-empty {
+                color: var(--e-quiet);
+                font-style: italic
+            }
+
+            .ew-poem-title {
+                font: 600 14px/1.4 var(--e-sans);
+                letter-spacing: .18em;
+                text-transform: uppercase;
+                color: var(--e-navy);
+                margin: 0 0 12px
+            }
+
+            .ew-finish {
+                display: none
+            }
+
+            .ew-finish.is-active {
+                display: block
+            }
+
+            .ew-h2 {
+                font: 600 28px/1.2 var(--e-serif);
+                color: var(--e-navy);
+                margin: 8px 0 8px
+            }
+
+            .ew-note {
+                font: 400 16px/1.5 var(--e-sans);
+                color: var(--e-quiet);
+                margin: 0 0 18px
+            }
+
+            .ew-actions {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 10px;
+                align-items: center;
+                margin: 18px 0 0
+            }
+
+            .aps-note {
+                font: 400 15px/1.5 var(--e-sans);
+                color: var(--e-quiet);
+                margin: 12px 0 0;
+                min-height: 1em
+            }
+
+            .aps-panel {
+                margin: 6px 0 0
+            }
+
+            .aps-page-link {
+                font: 600 15px/1.4 var(--e-sans);
+                color: var(--e-navy);
+                text-decoration: underline
+            }
+
+            .ew-foot {
+                font: 400 14px/1.5 var(--e-sans);
+                color: var(--e-quiet);
+                margin: 34px 0 0;
+                padding-top: 14px;
+                border-top: 1px solid var(--e-rule)
+            }
+
+            .ew-foot a {
+                color: var(--e-navy)
+            }
+
+            @media (max-width:600px) {
+                .ew-h1 {
+                    font-size: 30px
+                }
+
+                .ew-part-title {
+                    font-size: 22px
+                }
+
+                .ew-nav {
+                    margin-left: 0
+                }
+            }
+
+            .ew-root .ew-nav.ew-off {
+                display: none !important
+            }
+
+            /* the step row leaves the finished view; the engine pins it with !important, so this outranks it */
+            .ew-quote {
+                font: italic 400 16px/1.5 var(--e-serif);
+                color: var(--e-quiet);
+                margin: 0 0 22px;
+                padding: 10px 14px;
+                border-left: 2px solid var(--e-rule)
+            }
+
+            .ew-quote b {
+                font-style: normal;
+                font-weight: 600;
+                color: var(--e-ink)
+            }
+
+            .ew-words {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 6px;
+                margin: 8px 0 0
+            }
+
+            .ew-word {
+                font: 400 14px/1 var(--e-sans) !important;
+                padding: 7px 11px;
+                border: 1px solid var(--e-rule);
+                border-radius: 2px;
+                background: #fff;
+                color: var(--e-navy) !important;
+                cursor: pointer
+            }
+
+            .ew-word:hover,
+            .ew-word:focus {
+                border-color: var(--e-bronze)
+            }
+
+            .ew-word.is-on {
+                background: var(--e-navy);
+                color: #fff !important;
+                border-color: var(--e-navy)
+            }
+
+            .ew-look {
+                margin: 0 0 10px;
+                padding: 10px 12px;
+                border-left: 3px solid var(--e-bronze);
+                background: var(--e-paper)
+            }
+
+            .ew-look-label {
+                font: 600 12px/1.4 var(--e-sans);
+                letter-spacing: .04em;
+                text-transform: uppercase;
+                color: var(--e-quiet);
+                margin: 0 0 3px
+            }
+
+            .ew-look-text {
+                font: 400 16px/1.5 var(--e-serif) !important;
+                color: var(--e-navy) !important;
+                margin: 0
+            }
+
+            .ew-look-text.is-empty {
+                color: var(--e-quiet) !important;
+                font-style: italic
+            }
+
+            .ew-root .ew-poem .ew-poem-head {
+                font: 600 12px/1.4 var(--e-sans) !important;
+                letter-spacing: .16em;
+                text-transform: uppercase;
+                color: var(--e-bronze) !important
+            }
+
+            .ew-root .ew-poem .ew-poem-lead {
+                font: italic 400 15px/1.5 var(--e-serif) !important;
+                color: var(--e-quiet) !important
+            }
+
+            .ew-root .ew-row-note {
+                font: italic 400 12.5px/1.45 var(--e-sans);
+                color: var(--e-quiet);
+                margin: 4px 0 0
+            }
+
+            .ew-stone-pick {
+                margin: 0 0 14px
+            }
+
+            .ew-stone-line {
+                display: block;
+                width: 100%;
+                text-align: left;
+                font: 400 17px/1.5 var(--e-serif) !important;
+                color: var(--e-ink) !important;
+                background: var(--e-paper);
+                border: 1px solid var(--e-rule);
+                border-radius: 2px;
+                padding: 10px 12px;
+                margin: 0 0 8px;
+                cursor: pointer
+            }
+
+            .ew-stone-line:hover,
+            .ew-stone-line:focus {
+                border-color: var(--e-bronze)
+            }
+
+            .ew-stone-line.is-on {
+                border-color: var(--e-navy);
+                box-shadow: inset 3px 0 0 var(--e-bronze)
+            }
+
+            .ew-stone-none {
+                font: 400 14px/1.5 var(--e-sans);
+                color: var(--e-quiet);
+                margin: 0 0 10px
+            }
+
+            .ew-stone-shown {
+                margin: 18px 0 0;
+                padding: 12px 14px;
+                border: 1px solid var(--e-rule);
+                background: var(--e-paper)
+            }
+
+            .ew-stone-shown .ew-panel-head {
+                margin-bottom: 6px
+            }
+
+            .ew-stone-text {
+                font: 400 18px/1.5 var(--e-serif);
+                color: var(--e-navy);
+                margin: 0
+            }
+
+            .ew-stone-note {
+                font: 400 14px/1.5 var(--e-sans);
+                color: var(--e-quiet);
+                margin: 6px 0 0
+            }
+
+            .ew-stone-offer {
+                margin: 12px 0 0
+            }
+
+            .ew-root .ap-stone-offer-open,
+            .ew-root .ap-stone-offer-back {
+                font: 600 15px/1.4 var(--e-sans) !important;
+                color: #8C6A3F !important;
+                background: none !important;
+                border: 0 !important;
+                padding: 0 !important;
+                text-decoration: underline;
+                text-underline-offset: 3px;
+                cursor: pointer
+            }
+
+            .ew-root .ap-stone-offer-open:hover,
+            .ew-root .ap-stone-offer-back:hover {
+                color: var(--e-navy) !important
+            }
+
+            .ew-root .ap-stone-offer-panel {
+                margin: 10px 0 0;
+                padding: 12px 14px;
+                border: 1px solid var(--e-rule);
+                background: #fff
+            }
+
+            .ew-root .ap-stone-offer-what,
+            .ew-root .ap-stone-offer-state,
+            .ew-root .ap-stone-offer-note {
+                font: 400 15px/1.5 var(--e-sans);
+                color: var(--e-quiet);
+                margin: 0 0 8px
+            }
+
+            .ew-root .ap-stone-offer-state {
+                color: var(--e-ink)
+            }
+
+            .ew-root .ap-stone-offer-choice {
+                display: flex;
+                gap: 18px;
+                margin: 0 0 12px
+            }
+
+            .ew-root .ap-stone-offer-radio {
+                font: 400 15px/1.4 var(--e-sans);
+                color: var(--e-ink);
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                cursor: pointer
+            }
+
+            .ew-root .ap-stone-offer-radio input {
+                display: inline-block !important;
+                appearance: auto;
+                -webkit-appearance: radio;
+                width: 16px;
+                height: 16px;
+                margin: 0;
+                accent-color: var(--e-navy)
+            }
+
+            .ew-root .ap-stone-offer-go {
+                margin: 0 12px 0 0
+            }
+
+            .bwm-door {
+                margin: 0 0 20px
+            }
+
+            .bwm-door.is-off {
+                display: none
+            }
+
+            .ew-root textarea.ew-rest.bwm-box {
+                min-height: 5.4em
+            }
+
+            .ew-root .ew-slot-name {
+                font: 600 19px/1.35 var(--e-serif);
+                color: var(--e-navy);
+                margin: 0 0 4px
+            }
+
+            .ew-root .ew-poem .ew-poem-q {
+                font: italic 400 15px/1.5 var(--e-serif) !important;
+                color: var(--e-quiet) !important
+            }
+
+            .bwm-sent {
+                font: 400 15px/1.5 var(--e-sans);
+                color: var(--e-quiet);
+                margin: 12px 0 0;
+                min-height: 1em
+            }
+
+            .bwm-sent .ew-btn {
+                margin-left: 8px;
+                padding: 9px 14px
+            }
+
+            .bwm-add {
+                display: none;
+                margin: 22px 0 0;
+                padding: 16px 18px;
+                border: 1px solid var(--e-rule);
+                background: var(--e-paper)
+            }
+
+            .bwm-add.is-on {
+                display: block
+            }
+
+            .bwm-add .ew-slot-name {
+                font-size: 20px
+            }
+
+            .bwm-add-note {
+                font: 400 14px/1.5 var(--e-sans);
+                color: var(--e-quiet);
+                margin: 10px 0 0
+            }
+        </style>
+        <p class="ew-eyebrow">Ancient Path · Before We Meet</p>
+        <h1 class="ew-h1">Before We Meet</h1>
+        <p class="ew-from-form" id="bwmFromForm" hidden="">Your agreement is in. Now, your questions.</p>
+        <p class="ew-lede" id="bwmLede">A few questions, so that when we sit down together we start from what is true for you. Answer in your own words. A few sentences is enough, and you can talk instead of typing.</p>
+        <p class="ew-row-note" id="bwmTalk" style="margin:0 0 14px">To talk instead of typing, tap Tap and talk by a box. If you do not see it, use the microphone on your phone’s keyboard, the Windows key + H on a PC, or the microphone key on a Mac.</p>
+        <p class="ew-safe">Nothing you write here reaches us unless you choose to save it with us. Everything else stays on your device.</p>
+        <div class="ew-progress"><span id="bwmPartLabel">Part 1 of 5</span><span id="bwmCount">0 answered</span></div>
+        <div class="ew-track">
+            <div class="ew-fill" id="bwmFill">
+                <hr style="border:0;margin:0;height:0">
+            </div>
+        </div>
+        <div id="bwmParts">
+            <hr style="border:0;margin:0;height:0">
+        </div>
+        <div class="ew-nav" id="bwmNav">
+            <button type="button" class="ew-btn ew-btn-ghost" id="bwmBack">Back</button>
+            <button type="button" class="ew-btn ew-btn-primary" id="bwmNext">Next</button>
+            <span class="ew-spacer"></span>
+            <button type="button" class="ew-btn ew-btn-ghost" id="bwmSaveNow">Save and stop for now</button>
+        </div>
+        <p class="ew-gate" id="bwmGate"></p>
+        <div class="ew-panel" id="bwmDraftPanel">
+            <p class="ew-panel-head">Your answers so far</p>
+            <div class="ew-poem" id="bwmDraft"><span class="ew-poem-empty">It begins when you answer the first question.</span></div>
+        </div>
+        <div class="ew-finish" id="bwmFinish">
+            <h2 class="ew-h2">Here they are, in your words.</h2>
+            <p class="ew-note" id="bwmFinishNote">Read them over. Then save, so they are waiting on your page and with our team before we meet.</p>
+            <div class="ew-panel" style="margin-top:0">
+                <p class="ew-panel-head">Your answers before we meet</p>
+                <div class="ew-poem" id="bwmFinal">
+                    <hr style="border:0;margin:0;height:0">
+                </div>
+            </div>
+            <div class="bwm-add" id="bwmAdd">
+                <p class="ew-slot-name">Since we met</p>
+                <p class="ew-slot-prompt">Anything you want us to know now, after we met. A few sentences is enough.</p>
+                <div class="ew-line"><textarea class="ew-rest bwm-box" id="bwm_since" rows="3" placeholder="…" aria-label="Since we met"></textarea></div>
+                <p class="bwm-add-note">When you press Save, it is added under your answers, dated, and sent to our team. Your first answers stay as you wrote them.</p>
+            </div>
+            <p class="bwm-sent" id="bwmSent"></p>
+            <div class="ew-actions" id="bwmActions">
+                <button type="button" class="ew-btn ew-btn-ghost" id="bwmDownload">Download</button>
+                <button type="button" class="ew-btn ew-btn-ghost" id="bwmCopy">Copy</button>
+                <button type="button" class="ew-btn ew-btn-ghost" id="bwmEdit">Back to the questions</button>
+            </div>
+        </div>
+        <input type="hidden" id="bwm_door" value="">
+        <input type="hidden" id="bwm_topic" value="">
+        <input type="hidden" id="bwm_since_log" value="">
+        <input type="hidden" id="bwm_meta" value="">
+        <p class="ew-foot"><strong>If something in this stirred more than you expected:</strong> the 988 Suicide &amp; Crisis Lifeline is there any hour, by call or text. In immediate danger, call 911. <strong>We make mistakes.</strong> If something on this page is broken, <a data-ap-bug="" href="https://form.jotform.com/262466498821065" target="_blank" rel="noopener">report a bug</a>.</p>
+        <script>
+            (function() {
+                "use strict";
+
+                function $(id) {
+                    return document.getElementById(id);
+                }
+                var DESK = "https://script.google.com/macros/s/AKfycbytkn-t_6Adw4Mv3QbUdmG8KYsGUL2zvrgdwn-dciB4yYxN7D4AVlZtgqG5pLk_sHb4cw/exec";
+                var TITLE = "Before We Meet";
+                var TAIL = "Written before we met.";
+                var US = "␟",
+                    RS = "␞"; /* the additions are kept as plain text: date, a separator, the words — entries split by the other one */
+                var HELP = "A few sentences is enough.";
+                /* What are you here for? — the three doors, in the words the form uses. `k` is what the Front Desk reads. */
+                var DOORS = [{
+                    k: "one",
+                    w: "One-on-one coaching"
+                }, {
+                    k: "bf",
+                    w: "Breaking Free (the twelve-week course)"
+                }, {
+                    k: "community",
+                    w: "A confessional community"
+                }];
+                /* the pick list under the first question — the form's own six */
+                var TOPICS = ["Shame I keep fighting", "A habit I can't break", "Something has ended", "A loss I haven't grieved", "A relationship that needs mending", "A memory that won't leave", "I need other men around me", "Where I am with God", "A decision I'm facing", "Nothing yet"]; /* the reasons men come to us (John, 10 Oct); he may tap more than one, kept as one line joined by " · " */
+                /* Five parts. q is the question exactly as the paper form asks it. must = Finish needs it. bf:false = a Breaking Free man is not asked it (he answers the first question and the last). */
+                var PARTS = [{
+                    title: "Why I came",
+                    frame: "Our team reads this before we meet. No one else does, and nothing here is ever published.",
+                    slots: [{
+                        key: "q1",
+                        q: "What is the reason that has brought you to us?",
+                        must: "the reason you came"
+                    }, {
+                        key: "topic",
+                        q: "Is there something from your life you already know you want to talk about?",
+                        words: TOPICS,
+                        pick: true,
+                        noBox: true
+                    }, {
+                        key: "topicnote",
+                        q: "Say a little about it, if you want.",
+                        help: HELP
+                    }]
+                }, {
+                    title: "The area",
+                    frame: "Stay with the one area you chose.",
+                    bf: false,
+                    slots: [{
+                        key: "q2",
+                        q: "If you could develop yourself in any area whatsoever, what area would you choose?"
+                    }, {
+                        key: "q3",
+                        q: "How do you know this is an area you need to improve?"
+                    }, {
+                        key: "q4",
+                        q: "When was the last time something happened that told you this is something you need to work on?"
+                    }, {
+                        key: "q5",
+                        q: "What happened? How did you feel?"
+                    }]
+                }, {
+                    title: "If nothing changes",
+                    frame: "This is the hard side of it. Say what you see.",
+                    bf: false,
+                    slots: [{
+                        key: "q6",
+                        q: "What happens if you don’t improve on situations like these?"
+                    }, {
+                        key: "q7",
+                        q: "Project yourself “down the road” a few years. What are the long-range implications if you don’t improve on these kinds of situations?"
+                    }]
+                }, {
+                    title: "If it turned",
+                    frame: "Now the other side of it. Say what you hope for.",
+                    bfFrame: "One question, from the other side of this.",
+                    slots: [{
+                        key: "q8",
+                        q: "Suppose you could turn this situation around and you get more of what you’re looking for — what would that do for you?",
+                        bf: false
+                    }, {
+                        key: "q9",
+                        q: "And what would that mean?",
+                        bf: false
+                    }, {
+                        key: "q10",
+                        q: "What would be important about that to you?",
+                        bf: false
+                    }, {
+                        key: "q11",
+                        q: "And, ultimately, what would all this mean to you?",
+                        bf: false
+                    }, {
+                        key: "q12",
+                        q: "At that point, what would you know about yourself?",
+                        must: "what you would know about yourself"
+                    }]
+                }, {
+                    title: "Where you are with God",
+                    frame: "One box. Say it the way it is.",
+                    bf: false,
+                    slots: [{
+                        key: "god",
+                        q: "Where are you with God right now?",
+                        help: "Say it the way it is, not the way it should be. " + HELP
+                    }]
+                }];
+                var ALL = [];
+                PARTS.forEach(function(p) {
+                    p.slots.forEach(function(s) {
+                        if (p.bf === false) s.bf = false;
+                        ALL.push(s);
+                    });
+                }); /* a part a Breaking Free man is not asked takes its questions with it */
+                var BY = {};
+                ALL.forEach(function(s) {
+                    BY[s.key] = s;
+                });
+                var WRITABLE = ALL.filter(function(s) {
+                    return !s.noBox;
+                });
+                var partsEl = $("bwmParts"),
+                    fill = $("bwmFill"),
+                    lbl = $("bwmPartLabel"),
+                    cnt = $("bwmCount"),
+                    gateEl = $("bwmGate");
+                var back = $("bwmBack"),
+                    next = $("bwmNext"),
+                    nav = $("bwmNav"),
+                    finishEl = $("bwmFinish"),
+                    finalEl = $("bwmFinal"),
+                    draftEl = $("bwmDraft"),
+                    draftPanel = $("bwmDraftPanel"),
+                    meta = $("bwm_meta");
+                var addEl = $("bwmAdd"),
+                    sentEl = $("bwmSent");
+                var cur = 0,
+                    finished = false,
+                    stopped = false,
+                    locked = false,
+                    doorFromLink = false,
+                    wantAdd = false,
+                    addSeen = false;
+
+                function val(k) {
+                    var n = $("bwm_" + k);
+                    return n ? String(n.value || "").trim() : "";
+                }
+
+                function setVal(k, v) {
+                    var n = $("bwm_" + k);
+                    if (!n) return;
+                    n.value = v;
+                    n.dispatchEvent(new Event("input", {
+                        bubbles: true
+                    }));
+                }
+
+                function squash(t) {
+                    return String(t || "").replace(/\s+/g, " ").trim();
+                }
+                /* ---- the door: from the link, or by tap ---- */
+                function doorKey(t) {
+                    t = String(t || "").toLowerCase();
+                    if (!t) return "";
+                    if (t === "one" || t === "bf" || t === "community") return t;
+                    if (t.indexOf("breaking") !== -1) return "bf";
+                    if (t.indexOf("confess") !== -1 || t.indexOf("communit") !== -1) return "community";
+                    if (t.indexOf("one") !== -1 || t.indexOf("coach") !== -1) return "one";
+                    return "";
+                }
+
+                function doorWords(k) {
+                    for (var i = 0; i < DOORS.length; i++) {
+                        if (DOORS[i].k === k) return DOORS[i].w;
+                    }
+                    return "";
+                }
+
+                function door(A) {
+                    var a = A || {};
+                    return doorKey(a.door != null ? a.door : val("door"));
+                }
+
+                function search() {
+                    var s = "";
+                    try {
+                        s = window.location.search || "";
+                    } catch (e) {}
+                    try {
+                        if (!s && window.parent && window.parent !== window) s = window.parent.location.search || "";
+                    } catch (e2) {}
+                    return s;
+                }
+
+                function param(name) {
+                    var m = new RegExp("[?&]" + name + "=([^&#]*)").exec(search());
+                    if (!m) return "";
+                    try {
+                        return decodeURIComponent(m[1].replace(/\+/g, " "));
+                    } catch (e) {
+                        return m[1];
+                    }
+                }
+                /* parts and questions a man is asked, by door */
+                function showsPart(p, k) {
+                    return !(k === "bf" && p.bf === false);
+                }
+
+                function showsSlot(s, k) {
+                    return !(k === "bf" && s.bf === false);
+                }
+
+                function vparts() {
+                    var k = door();
+                    return PARTS.filter(function(p) {
+                        return showsPart(p, k);
+                    });
+                }
+
+                function gateMissing() {
+                    var k = door();
+                    return ALL.filter(function(s) {
+                        return s.must && showsSlot(s, k) && !val(s.key);
+                    });
+                }
+                /* ---- the page ---- */
+                function indent() {}
+
+                function grow(t) {
+                    try {
+                        t.style.height = "auto";
+                        t.style.height = Math.max(t.scrollHeight, 84) + "px";
+                    } catch (e) {}
+                }
+
+                function growAll() {
+                    WRITABLE.forEach(function(s) {
+                        var t = $("bwm_" + s.key);
+                        if (t) grow(t);
+                    });
+                    var sn = $("bwm_since");
+                    if (sn) grow(sn);
+                }
+                window.addEventListener("resize", growAll);
+
+                function wordRow(s) {
+                    var row = document.createElement("div");
+                    row.className = "ew-words";
+                    row.setAttribute("data-for", s.key);
+
+                    function paint() {
+                        var v = val(s.key);
+                        for (var i = 0; i < row.children.length; i++) {
+                            row.children[i].classList.toggle("is-on", !!v && (" · " + v + " · ").indexOf(" · " + row.children[i].textContent + " · ") > -1);
+                        }
+                    }
+                    s.words.forEach(function(w) {
+                        var b = document.createElement("button");
+                        b.type = "button";
+                        b.className = "ew-word";
+                        b.textContent = w;
+                        b.addEventListener("click", function() {
+                            var list = val(s.key) ? val(s.key).split(" · ") : [],
+                                at = list.indexOf(w);
+                            if (at > -1) list.splice(at, 1);
+                            else list.push(w);
+                            if (w === "Nothing yet") list = at > -1 ? [] : ["Nothing yet"];
+                            else list = list.filter(function(x) {
+                                return x !== "Nothing yet";
+                            });
+                            setVal(s.key, list.join(" · "));
+                        });
+                        row.appendChild(b);
+                    });
+                    $("bwm_" + s.key).addEventListener("input", paint);
+                    row._paint = paint;
+                    return row;
+                }
+                var doorHost = null;
+                PARTS.forEach(function(p, pi) {
+                    var wrap = document.createElement("div");
+                    wrap.className = "ew-part";
+                    wrap.setAttribute("data-part", pi);
+                    var t = document.createElement("p");
+                    t.className = "ew-part-title";
+                    t.textContent = p.title;
+                    wrap.appendChild(t);
+                    if (p.frame) {
+                        var fr = document.createElement("p");
+                        fr.className = "ew-part-frame";
+                        fr.setAttribute("data-frame", pi);
+                        fr.textContent = p.frame;
+                        wrap.appendChild(fr);
+                    }
+                    if (pi === 0) {
+                        doorHost = document.createElement("div");
+                        doorHost.className = "bwm-door is-off";
+                        doorHost.id = "bwmDoor";
+                        var dn = document.createElement("p");
+                        dn.className = "ew-slot-name";
+                        dn.textContent = "What are you here for?";
+                        doorHost.appendChild(dn);
+                        var dh = document.createElement("p");
+                        dh.className = "ew-slot-shape";
+                        dh.textContent = "Tap one to begin. It sets which questions you will see.";
+                        doorHost.appendChild(dh);
+                        var dr = document.createElement("div");
+                        dr.className = "ew-words";
+                        dr.id = "bwmDoorRow";
+                        DOORS.forEach(function(d) {
+                            var b = document.createElement("button");
+                            b.type = "button";
+                            b.className = "ew-word";
+                            b.textContent = d.w;
+                            b.setAttribute("data-door", d.k);
+                            b.addEventListener("click", function() {
+                                setVal("door", d.k);
+                            });
+                            dr.appendChild(b);
+                        });
+                        doorHost.appendChild(dr);
+                        var dgp = document.createElement("p");
+                        dgp.className = "ew-gate bwm-door-gate";
+                        dgp.id = "bwmDoorGate";
+                        doorHost.appendChild(dgp);
+                        wrap.appendChild(doorHost);
+                    }
+                    p.slots.forEach(function(s) {
+                        var box = document.createElement("div");
+                        box.className = "ew-slot";
+                        box.id = "bwmSlot_" + s.key;
+                        var qn = document.createElement("p");
+                        qn.className = "ew-slot-name";
+                        qn.textContent = s.q;
+                        box.appendChild(qn);
+                        if (s.help) {
+                            var hp = document.createElement("p");
+                            hp.className = "ew-slot-prompt";
+                            hp.textContent = s.help;
+                            box.appendChild(hp);
+                        } else if (!s.noBox) {
+                            var h2 = document.createElement("p");
+                            h2.className = "ew-slot-prompt";
+                            h2.textContent = HELP;
+                            box.appendChild(h2);
+                        }
+                        if (!s.noBox) {
+                            var line = document.createElement("div");
+                            line.className = "ew-line";
+                            var inp = document.createElement("textarea");
+                            inp.className = "ew-rest bwm-box";
+                            inp.id = "bwm_" + s.key;
+                            inp.rows = 3;
+                            inp.placeholder = "…";
+                            inp.setAttribute("aria-label", s.q);
+                            line.appendChild(inp);
+                            line.addEventListener("mousedown", function(e) {
+                                if (e.target !== inp) {
+                                    e.preventDefault();
+                                    try {
+                                        inp.focus();
+                                    } catch (err) {}
+                                }
+                            });
+                            box.appendChild(line);
+                            inp.addEventListener("input", function() {
+                                grow(inp);
+                                render();
+                            });
+                        } else {
+                            box.appendChild(wordRow(s));
+                            $("bwm_" + s.key).addEventListener("input", function() {
+                                render();
+                            });
+                        }
+                        wrap.appendChild(box);
+                    });
+                    partsEl.appendChild(wrap);
+                });
+                $("bwm_since").addEventListener("input", function() {
+                    grow($("bwm_since"));
+                });
+                $("bwm_door").addEventListener("input", function() {
+                    applyDoor();
+                    render();
+                });
+                /* the three rows follow the door: the door row says which is on; a Breaking Free man loses the questions he is not asked */
+                function applyDoor() {
+                    var k = door();
+                    $("bwmRoot").classList.toggle("bwm-nodoor", !k); /* until he taps what he is here for, only that question shows */
+                    var btns = $("bwmDoorRow").children;
+                    for (var i = 0; i < btns.length; i++) {
+                        btns[i].classList.toggle("is-on", btns[i].getAttribute("data-door") === k);
+                    }
+                    doorHost.classList.toggle("is-off", doorFromLink && !!k);
+                    var all = partsEl.querySelectorAll(".ew-part");
+                    PARTS.forEach(function(p, pi) {
+                        all[pi].setAttribute("data-off", showsPart(p, k) ? "" : "1");
+                        p.slots.forEach(function(s) {
+                            var b = $("bwmSlot_" + s.key);
+                            if (b) b.style.display = showsSlot(s, k) ? "" : "none";
+                        });
+                        if (p.bfFrame) {
+                            var f = all[pi].querySelector("[data-frame]");
+                            if (f) f.textContent = k === "bf" ? p.bfFrame : p.frame;
+                        }
+                    });
+                    var vp = vparts();
+                    if (cur > vp.length - 1) cur = vp.length - 1;
+                    paintActive();
+                }
+
+                function paintActive() {
+                    var vp = vparts(),
+                        all = partsEl.querySelectorAll(".ew-part");
+                    for (var k = 0; k < all.length; k++) {
+                        all[k].classList.toggle("is-active", !finished && vp[cur] === PARTS[k]);
+                    }
+                }
+                /* ---- the answers as one piece: blocks {head | q | a | date} ---- */
+                function sinceList(A) {
+                    var raw = (A && A.since_log != null) ? String(A.since_log) : val("since_log"),
+                        out = [];
+                    if (!raw) return out;
+                    raw.split(RS).forEach(function(e) {
+                        var i = e.indexOf(US);
+                        if (i > 0) {
+                            var d = e.slice(0, i),
+                                tx = squash(e.slice(i + 1));
+                            if (tx) out.push({
+                                d: d,
+                                t: tx
+                            });
+                        }
+                    });
+                    return out;
+                }
+
+                function longDay(iso) {
+                    try {
+                        var d = new Date(iso + "T12:00:00");
+                        return isNaN(d.getTime()) ? iso : d.toLocaleDateString("en-US", {
+                            month: "long",
+                            day: "numeric",
+                            year: "numeric"
+                        });
+                    } catch (e) {
+                        return iso;
+                    }
+                }
+
+                function blocks(A) {
+                    var a = A || {};
+
+                    function g(k) {
+                        var v = a[k] != null ? String(a[k]) : val(k);
+                        return squash(v);
+                    }
+                    var k = door(a),
+                        out = [];
+                    PARTS.forEach(function(p, pi) {
+                        if (!showsPart(p, k)) return;
+                        var items = [];
+                        if (pi === 0 && k) {
+                            items.push({
+                                kind: "q",
+                                text: "What are you here for?"
+                            });
+                            items.push({
+                                kind: "a",
+                                text: doorWords(k)
+                            });
+                        }
+                        p.slots.forEach(function(s) {
+                            if (!showsSlot(s, k)) return;
+                            var v = g(s.key);
+                            if (!v) return;
+                            items.push({
+                                kind: "q",
+                                text: s.q
+                            });
+                            items.push({
+                                kind: "a",
+                                text: v
+                            });
+                        });
+                        if (!items.length) return;
+                        out.push({
+                            kind: "head",
+                            text: p.title
+                        });
+                        items.forEach(function(it) {
+                            out.push(it);
+                        });
+                    });
+                    var sl = sinceList(a);
+                    if (sl.length) {
+                        out.push({
+                            kind: "head",
+                            text: "Since we met"
+                        });
+                        sl.forEach(function(e) {
+                            out.push({
+                                kind: "date",
+                                text: longDay(e.d)
+                            });
+                            out.push({
+                                kind: "a",
+                                text: e.t
+                            });
+                        });
+                    }
+                    return out;
+                }
+                window.bwmBlocks = blocks;
+
+                function stanzas(A) {
+                    var out = [],
+                        cur2 = null;
+                    blocks(A).forEach(function(b) {
+                        if (b.kind === "head") {
+                            cur2 = [b.text];
+                            out.push(cur2);
+                        } else if (cur2) {
+                            cur2.push(b.text);
+                        }
+                    });
+                    return out.map(function(s) {
+                        return s.join("\n");
+                    });
+                }
+
+                function core(A) {
+                    var st = stanzas(A);
+                    return st.length ? TITLE.toUpperCase() + "\n\n" + st.join("\n\n") : "";
+                }
+
+                function docText(A) {
+                    var c = core(A);
+                    return c ? c + "\n\n" + TAIL : "";
+                }
+                window.bwmDocument = docText; /* the whole piece as saved: title, the parts, the tail */
+                var __apAuthor = null;
+
+                function apMonthYear() {
+                    try {
+                        return new Date().toLocaleDateString("en-US", {
+                            month: "long",
+                            year: "numeric"
+                        });
+                    } catch (e) {
+                        return "";
+                    }
+                }
+
+                function paintBlocks(host, empty) {
+                    host.innerHTML = "";
+                    var bl = blocks();
+                    if (!bl.length) {
+                        if (empty) {
+                            var e = document.createElement("span");
+                            e.className = "ew-poem-empty";
+                            e.textContent = empty;
+                            host.appendChild(e);
+                        }
+                        return;
+                    }
+                    bl.forEach(function(b, i) {
+                        var p = document.createElement("p");
+                        p.style.margin = b.kind === "head" ? "22px 0 0" : (b.kind === "q" || b.kind === "date" ? "12px 0 0" : "2px 0 0");
+                        if (b.kind === "head") p.className = "ew-poem-head";
+                        else if (b.kind === "q" || b.kind === "date") p.className = "ew-poem-q";
+                        p.textContent = b.text;
+                        host.appendChild(p);
+                    });
+                    if (finished) {
+                        var tl = document.createElement("p");
+                        tl.style.margin = "18px 0 0";
+                        tl.style.color = "#6B7280";
+                        tl.style.fontSize = "15px";
+                        tl.textContent = TAIL;
+                        host.appendChild(tl);
+                        if (typeof __apAuthor === "string" && __apAuthor) {
+                            var by = document.createElement("p");
+                            by.style.margin = "4px 0 0";
+                            by.style.color = "#6B7280";
+                            by.style.fontSize = "15px";
+                            by.textContent = __apAuthor + " · " + apMonthYear();
+                            host.appendChild(by);
+                        }
+                    }
+                }
+
+                function written() {
+                    var n = 0,
+                        k = door();
+                    WRITABLE.forEach(function(s) {
+                        if (showsSlot(s, k) && val(s.key)) n++;
+                    });
+                    if (val("topic")) n++;
+                    return n;
+                }
+
+                function gateText() {
+                    var m = gateMissing();
+                    if (!m.length) return "";
+                    var names = m.map(function(s) {
+                        return s.must;
+                    });
+                    return "Before you finish, " + (m.length === 1 ? "one question needs" : "two questions need") + " an answer: " + names.join(" and ") + ". Use Back.";
+                }
+
+                function writeMeta() {
+                    meta.value = JSON.stringify({
+                        step: cur,
+                        finished: finished && !stopped
+                    });
+                }
+
+                function render() {
+                    var vp = vparts(),
+                        n = written();
+                    cnt.textContent = n + " answered";
+                    lbl.textContent = finished ? (locked ? "Saved" : (savedPartial ? "Saved so far" : "Ready to save")) : "Part " + (cur + 1) + " of " + vp.length;
+                    if (fill) fill.style.width = Math.round(100 * (cur + (finished ? 1 : 0.5)) / vp.length) + "%";
+                    back.disabled = cur === 0;
+                    next.textContent = cur >= vp.length - 1 ? "Finish" : "Next: " + vp[cur + 1].title;
+                    gateEl.textContent = cur >= vp.length - 1 ? gateText() : (cur === 0 && !door() && gateEl.getAttribute("data-door") ? "Tap what you are here for, then go on." : "");
+                    var dg = $("bwmDoorGate");
+                    if (dg) dg.textContent = (!door() && gateEl.getAttribute("data-door")) ? "Tap one of the three to go on." : "";
+                    if (!finished) paintBlocks(draftEl, "It begins when you answer the first question.");
+                    else paintBlocks(finalEl);
+                    addEl.classList.toggle("is-on", finished && locked);
+                    $("bwmEdit").style.display = locked ? "none" : "";
+                    $("bwmFinishNote").textContent = locked ? "These are saved. Our team reads them before we meet." : "Read them over. Then save, so they are waiting on your page and with our team before we meet.";
+                    if (stopped && !locked) {
+                        $("bwmFinishNote").textContent = savedPartial ? "Saved so far. Come back any time and go on from where you stopped." : "Your words are kept on this page so far. Sign in and press Save to keep them on your page, or go back to the questions.";
+                    }
+                    $("bwmEdit").textContent = (stopped && !locked) ? "Back to the questions" : "Edit";
+                    growAll();
+                    writeMeta();
+                    if (finished && locked && wantAdd && !addSeen) {
+                        addSeen = true;
+                        window.setTimeout(function() {
+                            seek(addEl);
+                            try {
+                                $("bwm_since").focus({
+                                    preventScroll: true
+                                });
+                            } catch (e) {}
+                        }, 60);
+                    }
+                }
+
+                function seek(el) {
+                    /* the site scrolls inside its own box under a sticky top bar, so scrollIntoView lands a target behind the bar: scroll the box itself and stop just below the bar */
+                    function once() {
+                        try {
+                            var box = null,
+                                p = el.parentNode;
+                            while (p && p !== document.body) {
+                                var cs = window.getComputedStyle(p);
+                                if (/(auto|scroll)/.test(cs.overflowY) && p.scrollHeight > p.clientHeight + 10) {
+                                    box = p;
+                                    break;
+                                }
+                                p = p.parentNode;
+                            }
+                            var bar = document.querySelector(".sticky-topbar"),
+                                top = (bar ? bar.getBoundingClientRect().height : 84) + 12;
+                            var r = el.getBoundingClientRect();
+                            if (box) {
+                                box.scrollTop += (r.top - box.getBoundingClientRect().top) - top;
+                            } else {
+                                window.scrollBy(0, r.top - top);
+                            }
+                        } catch (e) {}
+                    }
+                    once();
+                    window.setTimeout(once, 150);
+                }
+
+                function show(i, quiet) {
+                    var vp = vparts();
+                    cur = Math.max(0, Math.min(vp.length - 1, i));
+                    finished = false;
+                    stopped = false;
+                    savedPartial = false;
+                    finishEl.classList.remove("is-active");
+                    partsEl.style.display = "";
+                    nav.style.display = "";
+                    nav.classList.remove("ew-off");
+                    gateEl.style.display = "";
+                    draftPanel.style.display = "";
+                    paintActive();
+                    render();
+                    if (!quiet) {
+                        var el = partsEl.querySelectorAll(".ew-part")[PARTS.indexOf(vp[cur])];
+                        seek(el);
+                        var f = el.querySelector("textarea");
+                        if (f) {
+                            try {
+                                f.focus({
+                                    preventScroll: true
+                                });
+                            } catch (e) {}
+                        }
+                    }
+                }
+
+                function finish(force) {
+                    if (!force && !door()) {
+                        gateEl.setAttribute("data-door", "1");
+                        show(0);
+                        gateEl.textContent = "Tap what you are here for, then go on.";
+                        var dg3 = $("bwmDoorGate");
+                        if (dg3) dg3.textContent = "Tap one of the three to go on.";
+                        seek($("bwmDoor"));
+                        return;
+                    }
+                    if (!force && gateMissing().length) {
+                        render();
+                        seek(gateEl);
+                        return;
+                    }
+                    if (!force && written() === 0) {
+                        seek(partsEl);
+                        return;
+                    }
+                    finished = true;
+                    partsEl.style.display = "none";
+                    nav.style.display = "none";
+                    nav.classList.add("ew-off");
+                    gateEl.style.display = "none";
+                    draftPanel.style.display = "none";
+                    finishEl.classList.add("is-active");
+                    paintActive();
+                    render();
+                    try {
+                        apAuthor(function() {
+                            if (finished) paintBlocks(finalEl);
+                        });
+                    } catch (e) {}
+                    if (!force) seek(finishEl);
+                }
+                var stopAt = 0;
+                var savedPartial = false;
+
+                function hold() {
+                    stopped = true;
+                    stopAt = cur;
+                    finish(true);
+                }
+                window.bwmFinish = finish;
+                window.bwmShow = show;
+                window.bwmHold = hold;
+                window.bwmLocked = function() {
+                    return locked;
+                };
+                window.bwmLock = function(on) {
+                    locked = !!on;
+                    render();
+                };
+                back.addEventListener("click", function() {
+                    show(cur - 1);
+                });
+                next.addEventListener("click", function() {
+                    var vp = vparts();
+                    if (cur === 0 && !door()) {
+                        gateEl.setAttribute("data-door", "1");
+                        gateEl.textContent = "Tap what you are here for, then go on.";
+                        var dg2 = $("bwmDoorGate");
+                        if (dg2) dg2.textContent = "Tap one of the three to go on.";
+                        seek($("bwmDoor"));
+                        return;
+                    }
+                    if (cur >= vp.length - 1) finish(false);
+                    else show(cur + 1);
+                });
+                $("bwmEdit").addEventListener("click", function() {
+                    if (locked) return;
+                    show(stopped ? stopAt : 0);
+                });
+                $("bwmSaveNow").addEventListener("click", function() {
+                    hold();
+                    var s = $("apsSave");
+                    if (s) s.click();
+                });
+                $("bwmCopy").addEventListener("click", function() {
+                    var txt = docText();
+                    if (!txt) return;
+                    var done = function() {
+                        var b = $("bwmCopy");
+                        b.textContent = "Copied";
+                        setTimeout(function() {
+                            b.textContent = "Copy";
+                        }, 2000);
+                    };
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(txt).then(done, done);
+                    } else {
+                        var ta = document.createElement("textarea");
+                        ta.value = txt;
+                        document.body.appendChild(ta);
+                        ta.select();
+                        try {
+                            document.execCommand("copy");
+                        } catch (e) {}
+                        document.body.removeChild(ta);
+                        done();
+                    }
+                });
+
+                function saveBlob(name, text, type) {
+                    try {
+                        var blob = new Blob([text], {
+                            type: type || "text/plain;charset=utf-8"
+                        });
+                        var url = URL.createObjectURL(blob);
+                        var a = document.createElement("a");
+                        a.href = url;
+                        a.download = name;
+                        document.body.appendChild(a);
+                        a.click();
+                        setTimeout(function() {
+                            try {
+                                document.body.removeChild(a);
+                                URL.revokeObjectURL(url);
+                            } catch (e) {}
+                        }, 1500);
+                    } catch (e) {}
+                }
+
+                function withJsPDF(cb) {
+                    if (window.jspdf && window.jspdf.jsPDF) {
+                        cb(window.jspdf.jsPDF);
+                        return;
+                    }
+                    var s = document.createElement("script");
+                    s.src = "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";
+                    s.onload = function() {
+                        cb(window.jspdf && window.jspdf.jsPDF);
+                    };
+                    s.onerror = function() {
+                        cb(null);
+                    };
+                    document.head.appendChild(s);
+                }
+
+                function apAuthor(cb) {
+                    if (__apAuthor != null) {
+                        cb(__apAuthor);
+                        return;
+                    }
+                    try {
+                        fetch("/api/user_stats", {
+                            credentials: "include",
+                            headers: {
+                                "Accept": "application/json"
+                            }
+                        }).then(function(r) {
+                            return r.json();
+                        }).then(function(j) {
+                            var me = (j && j.me) || {};
+                            var nm = ((me.first_name || "") + " " + (me.last_name || "")).trim() || me.username || "";
+                            __apAuthor = nm;
+                            cb(nm);
+                        }).catch(function() {
+                            __apAuthor = "";
+                            cb("");
+                        });
+                    } catch (e) {
+                        __apAuthor = "";
+                        cb("");
+                    }
+                }
+
+                function apLabel(doc, str, size, color, cs, anchor, cx, edgeX, y) {
+                    doc.setFont("helvetica", "normal");
+                    doc.setFontSize(size);
+                    doc.setTextColor(color[0], color[1], color[2]);
+                    var w = doc.getTextWidth(str) + cs * (str.length - 1);
+                    var x = anchor === "center" ? (cx - w / 2) : (edgeX - w);
+                    doc.text(str, x, y, {
+                        charSpace: cs
+                    });
+                }
+                /* the keepsake: Ancient Path's navy and bronze, the title, each part under its heading, the questions quiet and italic, the man's own words in full */
+                function keepsake(JsPDF, author) {
+                    var NAVY = [31, 42, 68],
+                        BRONZE = [184, 148, 95],
+                        GREY = [107, 114, 128],
+                        INK = [43, 48, 64];
+                    var doc = new JsPDF({
+                        unit: "pt",
+                        format: "a4"
+                    });
+                    var pw = doc.internal.pageSize.getWidth(),
+                        ph = doc.internal.pageSize.getHeight();
+                    var m = 70,
+                        maxW = pw - m * 2,
+                        cx = pw / 2,
+                        y = 80,
+                        lead = 15;
+                    apLabel(doc, "ANCIENT PATH", 8.5, BRONZE, 2.2, "center", cx, 0, y);
+                    y += 24;
+                    doc.setFont("times", "bold");
+                    doc.setFontSize(26);
+                    doc.setTextColor(NAVY[0], NAVY[1], NAVY[2]);
+                    doc.text(TITLE, cx, y, {
+                        align: "center"
+                    });
+                    y += 16;
+                    doc.setDrawColor(BRONZE[0], BRONZE[1], BRONZE[2]);
+                    doc.setLineWidth(1);
+                    doc.line(cx - 26, y, cx + 26, y);
+                    y += 26;
+                    blocks().forEach(function(b) {
+                        if (b.kind === "head") {
+                            y += 10;
+                            if (y > ph - m - 30) {
+                                doc.addPage();
+                                y = 80;
+                            }
+                            doc.setFont("helvetica", "bold");
+                            doc.setFontSize(8.5);
+                            doc.setTextColor(BRONZE[0], BRONZE[1], BRONZE[2]);
+                            doc.text(b.text.toUpperCase(), m, y, {
+                                charSpace: 1.4
+                            });
+                            y += lead;
+                            return;
+                        }
+                        var q = b.kind === "q" || b.kind === "date";
+                        doc.setFont("times", q ? "italic" : "normal");
+                        doc.setFontSize(q ? 10.5 : 11.5);
+                        var c = q ? GREY : INK;
+                        doc.setTextColor(c[0], c[1], c[2]);
+                        var wr = doc.splitTextToSize(b.text, maxW);
+                        if (q) y += 4;
+                        for (var w = 0; w < wr.length; w++) {
+                            if (y > ph - m) {
+                                doc.addPage();
+                                y = 80;
+                            }
+                            doc.text(wr[w], m, y);
+                            y += lead;
+                        }
+                    });
+                    y += 14;
+                    if (y > ph - m - 40) {
+                        doc.addPage();
+                        y = 80;
+                    }
+                    doc.setDrawColor(226, 220, 209);
+                    doc.setLineWidth(0.5);
+                    doc.line(m, y, pw - m, y);
+                    y += 16;
+                    doc.setFont("times", "italic");
+                    doc.setFontSize(10.5);
+                    doc.setTextColor(GREY[0], GREY[1], GREY[2]);
+                    doc.text((author ? "Written by " + author + " " : "Written ") + "before we met · " + apMonthYear(), m, y);
+                    apLabel(doc, "ANCIENT PATH", 7.5, GREY, 1.6, "right", cx, pw - m, y);
+                    return doc;
+                }
+                window.bwmKeepsake = keepsake;
+                $("bwmDownload").addEventListener("click", function() {
+                    var txt = docText();
+                    if (!txt) return;
+                    var b = $("bwmDownload"),
+                        lab = b.textContent;
+                    b.textContent = "Preparing…";
+                    apAuthor(function(author) {
+                        withJsPDF(function(JsPDF) {
+                            if (!JsPDF) {
+                                saveBlob(TITLE + ".txt", txt);
+                                b.textContent = lab;
+                                return;
+                            }
+                            try {
+                                keepsake(JsPDF, author).save(TITLE + ".pdf");
+                            } catch (e) {
+                                saveBlob(TITLE + ".txt", txt);
+                            }
+                            b.textContent = lab;
+                        });
+                    });
+                });
+                /* ---- the Front Desk: a confirmed save of a finished piece sends a copy; the delivery is the config script's, this is what it sends ---- */
+                var KEYS = ["door", "q1", "topic", "topicnote", "q2", "q3", "q4", "q5", "q6", "q7", "q8", "q9", "q10", "q11", "q12", "god"];
+                window.bwmPayload = function(A, added) {
+                    var a = A || {},
+                        ans = {};
+                    var k = door(a);
+                    KEYS.forEach(function(key) {
+                        var v = a[key] != null ? String(a[key]) : val(key);
+                        ans[key] = (BY[key] && !showsSlot(BY[key], k)) ? "" : squash(v);
+                    }); /* a question he was not asked is never sent, even if a box once held words */
+                    return {
+                        action: "bwm_answers",
+                        door: k,
+                        doorWords: doorWords(k),
+                        answers: ans,
+                        since: sinceList(a),
+                        added: added || ""
+                    };
+                };
+                window.bwmToday = function() {
+                    var d = new Date(),
+                        m = d.getMonth() + 1,
+                        dd = d.getDate();
+                    return d.getFullYear() + "-" + (m < 10 ? "0" : "") + m + "-" + (dd < 10 ? "0" : "") + dd;
+                };
+                window.bwmUS = US;
+                window.bwmRS = RS;
+                window.bwmSent = function(msg, again) {
+                    sentEl.textContent = msg || "";
+                    if (again) {
+                        var b = document.createElement("button");
+                        b.type = "button";
+                        b.className = "ew-btn ew-btn-ghost";
+                        b.id = "bwmResend";
+                        b.textContent = "Send again";
+                        b.addEventListener("click", again);
+                        sentEl.appendChild(b);
+                    }
+                };
+                window.bwmAfterSave = function(A) {
+                    /* the saved record is now the first answers: they stay as written; the box for what comes after opens */
+                    /* set quietly: the engine must not think the piece changed after it was saved (the button stays "Saved") */
+                    $("bwm_since_log").value = A && A.since_log != null ? String(A.since_log) : val("since_log");
+                    $("bwm_since").value = "";
+                    grow($("bwm_since"));
+                    locked = finished && !stopped; /* a piece locks only after Finish; a save partway stays open */
+                    savedPartial = !locked;
+                    render();
+                };
+                /* Coming back to a saved piece: the meta field is filled LAST by the save module. */
+                meta.addEventListener("input", function() {
+                    try {
+                        var m = JSON.parse(meta.value || "{}");
+                        applyDoor();
+                        if (m.finished) {
+                            locked = true;
+                            finish(true);
+                        } else show(typeof m.step === "number" ? m.step : 0, true);
+                    } catch (e) {}
+                });
+                var bug = document.querySelector("a[data-ap-bug]");
+                if (bug) {
+                    try {
+                        bug.href = bug.href + "?q3_textbox1=" + encodeURIComponent(window.location.pathname);
+                    } catch (e) {}
+                }
+                /* the engine puts "Read it to me" above each box on a phone; keep it above the question and its box */
+                function fixVoiceRows() {
+                    var rows = partsEl.querySelectorAll(".ew-line > .aps-voice-q");
+                    for (var i = 0; i < rows.length; i++) {
+                        var line = rows[i].parentNode;
+                        line.parentNode.insertBefore(rows[i], line);
+                    }
+                    if (rows.length) growAll();
+                }
+                window.bwmFixVoiceRows = fixVoiceRows;
+                try {
+                    new MutationObserver(function() {
+                        fixVoiceRows();
+                    }).observe(partsEl, {
+                        childList: true,
+                        subtree: true
+                    });
+                } catch (e) {}
+                /* the question a box asks, for Read it to me */
+                window.bwmAskFor = function(id) {
+                    var k = String(id || "").replace(/^bwm_/, "");
+                    if (k === "since") return "Anything you want us to know now, after we met.";
+                    return BY[k] ? BY[k].q : "";
+                };
+                /* the door, from the link (?door=…) — if it is missing or unreadable the first part asks */
+                var linked = doorKey(param("door"));
+                if (linked) {
+                    doorFromLink = true;
+                    $("bwm_door").value = linked;
+                }
+                wantAdd = param("add") === "1";
+                if (param("from") === "form") { var ff = $("bwmFromForm"); if (ff) ff.hidden = false; } /* he came straight from the form: say so once */
+                window.bwmFields = [{
+                    key: "door",
+                    id: "bwm_door"
+                }].concat(ALL.map(function(s) {
+                    return {
+                        key: s.key,
+                        id: "bwm_" + s.key
+                    };
+                })).concat([{
+                    key: "since",
+                    id: "bwm_since"
+                }, {
+                    key: "since_log",
+                    id: "bwm_since_log"
+                }, {
+                    key: "meta",
+                    id: "bwm_meta"
+                }]);
+                window.bwmParts = PARTS;
+                applyDoor();
+                show(0, true);
+            })();
+        </script>
+        <script>
+            (function() {
+                /* AP-BWM-CONFIG-v1 — the shared save (story.js), pinned by commit and integrity hash. No stone, no assistant, no five questions: this piece asks, he answers, our team reads. */
+                try {
+                    localStorage.setItem("apAdult", "1");
+                    sessionStorage.setItem("apAdult", "1");
+                } catch (e) {}
+                var SRC = "https://cdn.jsdelivr.net/gh/johnlsherrod/ancient-path@816b4b08e04c568ee77b2d492c4980532803db3d/story.js";
+                var SRI = "sha384-q1ndfONo6xKg3ffzeDl09Ot7rcGhv/Zk85bigWiblEyGQHXh7LRL/xU7GoUlV3Er";
+                var DESK = "https://script.google.com/macros/s/AKfycbytkn-t_6Adw4Mv3QbUdmG8KYsGUL2zvrgdwn-dciB4yYxN7D4AVlZtgqG5pLk_sHb4cw/exec";
+                var CONFIG = {
+                    form: "before-we-meet",
+                    root: ".ew-root",
+                    actionsRow: ".ew-root .ew-actions",
+                    /* no stepSelector: the engine's "tap any line to change it" would open the first answers after they have gone to our team. Before he saves, Back to the questions is the way; after, Add to it. */
+                    navHost: "#bwmNavOff",
+                    buttonClass: "ew-btn",
+                    primaryClass: "ew-btn-primary",
+                    ghostClass: "ew-btn-ghost",
+                    parts: "parts",
+                    pagePath: "/start",
+                    pageLabel: "Go to your page",
+                    tapLines: false,
+                    /* no "Tap any line to change it": once saved, the first answers stay as written */
+                    tail: "Written before we met.",
+                    noteBefore: "Saving puts your answers on your page, where you can read them whenever you want. It also sends a copy to our team, so they can read it before we meet. You will be asked to sign in — that is the only thing an account is for here.",
+                    signInSelector: 'a[data-interactive-link-type="openformslink"][data-interactive-link-var1="signin"]',
+                    askFor: function(id) {
+                        return typeof window.bwmAskFor === "function" ? window.bwmAskFor(id) : "";
+                    },
+                    onRestored: function() {
+                        var held = false;
+                        try {
+                            held = JSON.parse((document.getElementById("bwm_meta") || {}).value || "{}").finished === false;
+                        } catch (e) {}
+                        if (held && typeof window.bwmHold === "function") window.bwmHold();
+                        else if (typeof window.bwmFinish === "function") window.bwmFinish(true);
+                    },
+                    document: function(a) {
+                        return typeof window.bwmDocument === "function" ? window.bwmDocument(a) : "";
+                    },
+                    lw: {
+                        unit: "6ac92184cd5dc65d470b4aba",
+                        blocks: {
+                            whole: "openEnded6ac92183dec48",
+                            json: "openEnded6ac92183dec80",
+                            history: "openEnded6ac92183decb2"
+                        }
+                    },
+                    fields: window.bwmFields || []
+                };
+
+                function offline() {
+                    if (document.getElementById("apsOffline")) return;
+                    var row = document.querySelector(CONFIG.actionsRow);
+                    if (!row) return;
+                    var p = document.createElement("p");
+                    p.id = "apsOffline";
+                    p.className = "aps-note";
+                    p.textContent = "Saving is not available right now. Your words are still on this page — use Copy and paste them somewhere safe before you close it.";
+                    row.parentNode.insertBefore(p, row.nextSibling);
+                }
+                try {
+                    var ps = (window.parent && window.parent !== window) ? window.parent.location.search : "";
+                    var wantOpen = /[?&]open=1(&|$)/.test(ps);
+                    try {
+                        var _oi = window.localStorage.getItem("ap_open_intent");
+                        if (_oi && (Date.now() - parseInt(_oi, 10) < 60000)) {
+                            wantOpen = true;
+                            window.localStorage.removeItem("ap_open_intent");
+                        }
+                    } catch (e2) {}
+                    if (wantOpen && !/[?&]open=1(&|$)/.test(window.location.search)) {
+                        window.history.replaceState(null, "", window.location.pathname + (window.location.search ? window.location.search + "&open=1" : "?open=1"));
+                    }
+                } catch (e) {}
+                document.addEventListener("click", function(ev) {
+                    var a = ev.target && ev.target.closest ? ev.target.closest("a.aps-page-link, a.ew-page-link") : null;
+                    if (a && a.getAttribute("href")) {
+                        ev.preventDefault();
+                        var h = a.getAttribute("href");
+                        try {
+                            window.top.location.href = h;
+                        } catch (err) {
+                            window.location.href = h;
+                        }
+                    }
+                }, true);
+                /* who is saving: the site puts the signed-in person in window.me (email, first and last name) on every page */
+                function whoAmI(cb) {
+                    var m = window.me || {},
+                        email = String(m.email || "").trim().toLowerCase();
+                    var name = (String(m.firstName || m.first_name || "") + " " + String(m.lastName || m.last_name || "")).trim() || String(m.username || "");
+                    if (email && name) {
+                        cb({
+                            email: email,
+                            name: name
+                        });
+                        return;
+                    }
+                    try {
+                        window.fetch("/api/user_stats", {
+                            credentials: "include",
+                            headers: {
+                                "Accept": "application/json"
+                            }
+                        }).then(function(r) {
+                            return r.json();
+                        }).then(function(j) {
+                            var me = (j && j.me) || {};
+                            cb({
+                                email: email || String(me.email || "").trim().toLowerCase(),
+                                name: name || (String(me.first_name || "") + " " + String(me.last_name || "")).trim() || String(me.username || "")
+                            });
+                        }).catch(function() {
+                            cb({
+                                email: email,
+                                name: name
+                            });
+                        });
+                    } catch (e) {
+                        cb({
+                            email: email,
+                            name: name
+                        });
+                    }
+                }
+                /* the copy for our team: a plain text POST (no preflight), read back as JSON */
+                function toDesk(body) {
+                    return window.fetch(DESK, {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "text/plain;charset=utf-8"
+                        },
+                        body: JSON.stringify(body)
+                    }).then(function(r) {
+                        return r.json();
+                    }).then(function(j) {
+                        if (!j || !j.ok) {
+                            throw new Error((j && j.error) || "failed");
+                        }
+                        return j;
+                    });
+                }
+
+                function deliver(A, added) {
+                    var say = window.bwmSent;
+
+                    function go() {
+                        if (say) say("Sending to our team…");
+                        whoAmI(function(who) {
+                            var body = window.bwmPayload(A, added);
+                            body.email = who.email;
+                            body.name = who.name;
+                            body.at = new Date().toISOString();
+                            if (!body.email) {
+                                if (say) say("It is saved to your page. It did not reach our team yet.", go);
+                                return;
+                            }
+                            toDesk(body).then(function() {
+                                if (say) say("Sent to our team.");
+                            }).catch(function() {
+                                if (say) say("It is saved to your page. It did not reach our team yet.", go);
+                            });
+                        });
+                    }
+                    go();
+                }
+                /* a FINISHED save that the site confirms: the first answers lock, the box for what comes after opens, and the copy goes to the desk.
+                   "Save and stop for now" never does either. When he is adding, the new words move into the dated log first; the first answers are never touched. */
+                function watchSaves(inst) {
+                    if (!inst || typeof inst.save !== "function") return;
+                    var orig = inst.save;
+                    inst.save = function(ui, override) {
+                        var A = override || (typeof inst.answers === "function" ? inst.answers() : {}),
+                            added = "";
+                        var adding = typeof window.bwmLocked === "function" && window.bwmLocked();
+                        if (adding) {
+                            var t = String(A.since || "").replace(/\s+/g, " ").trim();
+                            if (t) {
+                                var copy = {};
+                                for (var k in A) {
+                                    if (Object.prototype.hasOwnProperty.call(A, k)) copy[k] = A[k];
+                                }
+                                copy.since_log = (A.since_log ? A.since_log + window.bwmRS : "") + window.bwmToday() + window.bwmUS + t;
+                                copy.since = "";
+                                A = copy;
+                                override = copy;
+                                added = t;
+                            }
+                        }
+                        ui._bwm = {
+                            A: A,
+                            added: added
+                        };
+                        if (ui && typeof ui.done === "function" && !ui._bwmWrapped) {
+                            var done = ui.done;
+                            ui._bwmWrapped = true;
+                            ui.done = function(sub) {
+                                done.call(ui, sub);
+                                try {
+                                    var cur = ui._bwm || {},
+                                        m = {};
+                                    try {
+                                        m = JSON.parse((cur.A && cur.A.meta) || (document.getElementById("bwm_meta") || {}).value || "{}");
+                                    } catch (e1) {}
+                                    if (!m.finished) return;
+                                    if (typeof window.bwmAfterSave === "function") window.bwmAfterSave(cur.A);
+                                    deliver(cur.A, cur.added);
+                                } catch (e) {}
+                            };
+                        }
+                        return orig.call(inst, ui, override);
+                    };
+                }
+
+                function start() {
+                    if (!window.APStory) {
+                        offline();
+                        return;
+                    }
+                    var inst = window.APStory.init(CONFIG);
+                    if (!inst) {
+                        offline();
+                        return;
+                    }
+                    watchSaves(inst);
+                    window.bwmInstance = inst;
+                    if (typeof window.bwmFixVoiceRows === "function") window.bwmFixVoiceRows();
+                }
+                var s = document.createElement("script");
+                s.src = SRC;
+                s.integrity = SRI;
+                s.crossOrigin = "anonymous";
+                s.async = true;
+                s.addEventListener("error", offline);
+                s.addEventListener("load", start);
+                document.head.appendChild(s);
+            })();
+        </script>
