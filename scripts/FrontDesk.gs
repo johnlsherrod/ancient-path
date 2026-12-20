@@ -1,4 +1,11 @@
 /**
+ * Ancient Path — Front Desk · build 58 · Answers In (Dec 19, 2026; John's Before We Meet build 10, item 7: "When answers reach the Front Desk Answers tab, send John one email from the Front Desk script: subject [name]'s Before We Meet answers are in, one line, a link to the row. No answer text in the email."). Built on the live build 57, read back from the Google Drive connector (byte for byte scripts/FrontDesk.gs on main), so everything in 57 is kept.
+ *   1. bwmAnswers_: the moment a man's FIRST answers are written to the Answers tab, one email goes to John (the script's own account): subject "<name>'s Before We Meet answers are in" (his email address when no name came), one line, "Open the Answers row" holding a link to that row on the Answers tab (apSend_, AP-LINK 1). No answer text, no door, no question: his name and the row only.
+ *   2. Once per man: the email goes only when a new "first" row is written, and that row is written once per address (the hash), so a second press, a replay or a Since-we-met note sends nothing. A note added later (kind "added") sends no email. Logged on Sends as "Answers in (to John)".
+ *   3. The email can never fail a save: it is sent after the row is written, inside try/catch; a failure puts one plain line on the triage list (alert_) and the man's answers are kept either way.
+ *   FD.BUILD 58, DESK_BUILD 45 (desk.js unchanged), CSS_RULES 523. Simplicity check: count: no tab, timer, page, Config row or connector added (one more write to the Sends tab per man); retires John's checking the Answers tab for a new man; when it breaks, the answers are still on the tab and one triage line says the email did not go; next school: nothing more (the recipient is the script's own account). Moves to the platform as it is: the rule (one email to the owner on a person's first answers). Rebuilt there: the send. Paste, Save, Deploy → Manage deployments → the pencil → New version → Deploy (the page's public call runs the deployed version).
+ */
+/**
  * Ancient Path — Front Desk · build 57 · Tuesday Email 1 (Dec 6, 2026; the shape John ruled Dec 2, 2026 in the chat "Breaking Free reminder emails", the Weeks 10 to 12 lines ruled in the Dec 6 build task). Built on the live build 56, read back from the Google Drive connector (byte for byte scripts/FrontDesk.gs on main), so everything in 56 is kept.
  *   1. The Tuesday email has a second shape: the week's hook line first, the one ask, Join at the hour, next Wednesday's title, the Zoom room if the session card will not open, signed John. The subject is unchanged (Week N · Title · tomorrow, 7:00 PM). A last week reads its closing line from the Weeks tab before the signature and names no next Wednesday.
  *   2. The words live on the Weeks tab, never in this file: the hook line (a column named "hook line"), the one ask (the existing column "facilitator's one ask"; a piece named in it opens that piece), the closing line (a column named "closing line"). The Zoom room lives on the Rooms tab (new column "zoom address").
@@ -676,7 +683,7 @@
  */
 
 const FD = {
-  BUILD: '57',
+  BUILD: '58',
   OWN: [{ email: 'john@ancientpathcoaching.com', name: 'John Sherrod' }, { email: 'johnsherrodtest@gmail.com', name: 'John Sherrod' }], // build 39: our own addresses, which an admin may press Text him on (isOurs_ keeps them off the Roster and out of every count)
   SHEET_ID: '1aKaSP8R4kn-UrVBMzuoEXJ9yQll1oB3p3Z_64Icmrvw',
   SIGNALS_SHEET_ID: '1s79xljKjt-sYCZin0-oRFp5swxcETS0a4gzr126_Dns',
@@ -4937,9 +4944,29 @@ function bwmAnswers_(b) {
     const at = sh.getLastRow() + 1;
     sh.getRange(at, 2, out.length, 7).setNumberFormat('@'); // text, so nothing a man types can run as a formula
     sh.getRange(at, 1, out.length, 8).setValues(out);
+    const firstAt = out.findIndex(r => r[4] === 'first');
+    if (firstAt > -1) bwmAnswersInMail_(ss, sh.getSheetId(), at + firstAt, email, name); // build 58: one email to John, after the row is safe
     return { ok: true, stored: out.some(r => r[4] === 'first') ? 'first' : 'added' };
   }
   }, { stored: 'added' }); // build 32.2: kept, not bounced, when the lock is busy
+}
+
+/**
+ * build 58 — one email to John when a man's first Before We Meet answers reach the Answers tab. Subject "<name>'s Before We Meet answers are in",
+ * one line, a link in words to that row. Nothing he wrote is in it. Never throws: the answers are already kept.
+ */
+function bwmAnswersInMail_(ss, gid, row, email, name) {
+  try {
+    const me = Session.getEffectiveUser().getEmail();
+    const who = bwmSan_(name, 120) || email;
+    const subject = who + "'s Before We Meet answers are in";
+    const url = 'https://docs.google.com/spreadsheets/d/' + FD.SHEET_ID + '/edit#gid=' + gid + '&range=A' + row;
+    apSend_(me, subject, '[Open the Answers row](' + url + ')', { name: 'Ancient Path \u2014 Front Desk' });
+    const sends = ss.getSheetByName('Sends');
+    if (sends) append_(sends, [[new Date(), 'Answers in (to John)', subject, me, 0, 'first answers; row ' + row + '; no answer text']]);
+  } catch (e) {
+    try { alert_('The email that tells John a man\u2019s Before We Meet answers are in did not go (' + String(e && e.message || e).slice(0, 120) + '). His answers are on the Answers tab.'); } catch (x) {}
+  }
 }
 
 /** For the reader on the desk: his answers with the questions beside them, and what he added. Admins only. */
