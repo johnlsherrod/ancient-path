@@ -1,0 +1,162 @@
+<script>
+/* BRIDGES: every link that points outside our own code. Each one is a bridge and retires when the new platform's sign-up and booking are live. */
+var APBF_BRIDGES = {
+  waitlist:  { note: "bridge: retires when the new platform's sign-up and booking are live",
+               opens: "LearnWorlds wait-list form, Waitlist - Student (opened by a native button on this page)",
+               nativeButtonId: "el_1782383781903_382" },
+  talkFirst: { note: "bridge: retires when the new platform's sign-up and booking are live",
+               url: "https://calendly.com/john-ancientpathcoaching/introductions" },
+  meetTeam:  { note: "bridge: retires when the new platform's sign-up and booking are live",
+               url: "https://ancientpathcoaching.com/about" }
+};
+</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Source+Sans+3:wght@400;600&display=swap">
+<style>
+/* The old hero section holds only the native wait-list button (the bridge opens it). The section is hidden here. */
+#section_1782383781877_366{display:none !important}
+.apbf{background:#F4EFE6;color:#2B3040;font-family:'Source Sans 3',-apple-system,'Segoe UI',Arial,sans-serif;font-size:17px;line-height:1.55;text-align:left}
+.apbf *{box-sizing:border-box}
+.apbf h1,.apbf h2,.apbf p,.apbf ol,.apbf li,.apbf figure,.apbf blockquote,.apbf figcaption{letter-spacing:normal;text-transform:none;text-shadow:none}
+.apbf a{color:#1F2A44}.apbf a:hover{color:#8A5A26}
+.apbf .walk{font-weight:600;text-decoration:none;border-bottom:1px solid #B8945F;padding-bottom:1px}
+.apbf .walk::after{content:"\2192";padding-left:6px}
+.apbf .band .walk{color:#F5EFE3}
+.apbf .fillbtn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 28px;background:#8A5A26;color:#FFFFFF !important;border-radius:6px;font-weight:600;font-size:17px;text-decoration:none;border:0}
+.apbf .fillbtn:hover{background:#6F4619}
+.apbf .h2{margin:0;font-family:'Source Serif 4',Georgia,serif;font-weight:600;font-size:22px;line-height:1.25;color:#1F2A44;text-align:center}
+.apbf .sec{max-width:680px;margin:0 auto;display:flex;flex-direction:column;gap:16px;width:100%}
+.apbf .sec p{margin:0;font-size:17px;line-height:1.55;color:#2B3040}
+.apbf .cmp{display:grid;grid-template-columns:1.15fr 1fr 1fr 1fr;border-top:1px solid #E2DCD1}
+.apbf .cmp>div{padding:14px 16px;border-bottom:1px solid #E2DCD1;font-size:17px;line-height:1.45}
+.apbf .cmp .lbl{font-weight:600;color:#1F2A44}
+.apbf .cmp .c{text-align:center}
+.apbf .cmp .g{background:#FFFFFF;border-left:1px solid #E2DCD1;border-right:1px solid #E2DCD1}
+.apbf .cmp .hd{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;padding-top:18px}
+.apbf .cmp .hd.g{border-top:3px solid #B8945F}
+.apbf .cmp .nm{font-family:'Source Serif 4',Georgia,serif;font-size:22px;line-height:1.2;color:#1F2A44}
+.apbf .cmp .eb{font-size:14px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#8A5A26}
+.apbf .cmp .sm{display:block;font-size:14px;color:#5F6673;font-weight:400}
+.apbf .cmp .ft{border-bottom:none;padding-top:18px;padding-bottom:20px}
+.apbf .cmp .fillbtn{padding:0 20px}
+.apbf .cmpwrap{container-type:inline-size;width:100%;margin-top:8px}
+@container (max-width: 620px){.apbf .cmp{grid-template-columns:1fr 1fr 1fr}.apbf .cmp .lbl{grid-column:1/-1;font-size:14px;padding:12px 8px 4px;border-bottom:none;text-align:center;color:#5F6673}.apbf .cmp .lbl.hd,.apbf .cmp .lbl.ft{display:none}.apbf .cmp>div{padding-left:8px;padding-right:8px}.apbf .cmp .c{font-size:14px}.apbf .cmp .nm{font-size:17px}.apbf .cmp .eb{font-size:14px;letter-spacing:.02em}.apbf .cmp .fillbtn{padding:0 10px;text-align:center;font-size:14px}.apbf .cmp .ft .walk{font-size:14px}}
+</style>
+<div class="apbf" id="apbf-top">
+
+<div class="band" style="background:#1F2A44;color:#F5EFE3;padding:44px 24px 36px;text-align:center">
+<div style="max-width:720px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:14px">
+<h1 style="margin:0;font-family:'Source Sans 3',-apple-system,'Segoe UI',Arial,sans-serif;font-size:14px;line-height:1.4;font-weight:600;letter-spacing:0.14em;text-transform:uppercase;color:#B9BFCC">Breaking Free</h1>
+<p style="margin:0;font-family:'Source Serif 4',Georgia,serif;font-weight:600;font-size:32px;line-height:1.15;color:#F5EFE3">You Don't Have to Carry This Alone</p>
+<p style="margin:0;font-size:17px;max-width:560px;color:#F5EFE3">A twelve-week course for Christian men who want to stop watching porn and overcome lust.</p>
+<p style="margin:4px 0 0;color:#E2B44B;font-weight:600;font-size:14px">The next group begins Wednesday, January 13 · Online, 7:00 PM Central</p>
+<a href="#" data-act="waitlist" class="fillbtn">Ask for a Seat</a>
+<a href="#ways" class="walk" style="font-size:14px">See the three ways</a>
+</div>
+</div>
+<img src="https://cdn.jsdelivr.net/gh/johnlsherrod/ancient-path@8a76cc22423a305b23fffcfde151d38e4ea3c01c/pictures/bf-own-cover.jpg" alt="Hill country seen from a rocky ridge at first light." style="display:block;width:100%;max-width:none;aspect-ratio:21 / 8;max-height:460px;object-fit:cover;margin:0">
+
+<div style="max-width:1040px;margin:0 auto;padding:56px 24px 72px;display:flex;flex-direction:column;gap:56px">
+
+<section class="sec" style="align-items:center;text-align:center;max-width:992px">
+<h2 class="h2">What It Is</h2>
+<p style="max-width:680px">Maybe you've tried to quit before, more than once, by yourself. This course goes beneath the behavior to what is driving it: the story you carry, the wounds in it, and the places temptation pulls hardest. You do that work in Scripture and with others beside you: a group, a leader or someone from your own life. James ties healing to people who confess and pray together.</p>
+<figure style="margin:12px 0;width:100%;background:#FBF9F5;border:1px solid #E2DCD1;border-top:3px solid #B8945F;border-radius:6px;padding:28px 32px;display:flex;flex-direction:column;align-items:center;gap:8px"><blockquote style="margin:0;padding:0;border:0;font-family:'Source Serif 4',Georgia,serif;font-style:italic;font-size:22px;line-height:1.35;color:#1F2A44;text-wrap:balance">"Therefore, confess your sins to one another and pray for one another, that you may be healed."</blockquote><figcaption style="font-size:14px;color:#8A5A26;font-weight:600;letter-spacing:.08em;text-transform:uppercase">James 5:16, ESV</figcaption></figure>
+<p style="max-width:680px"><b style="color:#1F2A44">Twelve weeks, one focus a week.</b> Change takes time, and a hard week is part of the road, not the end of it.</p>
+</section>
+
+<section id="ways" style="display:flex;flex-direction:column;align-items:center;gap:16px">
+<h2 class="h2">Start the Way That Fits You</h2>
+<p style="margin:0;max-width:680px;text-align:center">We hope you'll walk it with a group, because that is where a man finds he is not alone. If you're not ready for a group yet, start where you are.</p>
+<div class="cmpwrap">
+<div class="cmp" role="table" aria-label="The three ways to walk Breaking Free">
+<div class="lbl hd"></div>
+<div class="c g hd"><span class="eb">Where we hope you start</span><span class="nm">With a Group</span></div>
+<div class="c hd"><span class="nm">With Coaching</span></div>
+<div class="c hd"><span class="nm">On Your Own</span></div>
+<div class="lbl">How You Walk It</div><div class="c g">A small group of men and a leader, once a week online<span class="sm">Read the course material, engage the story process, step into community and grow in relationship with Jesus.</span></div><div class="c">One on one with a leader, online, twice a month<span class="sm">Guided work on your own story, trauma-informed care for the wounds beneath the habit, and help through the endings and new beginnings that freedom asks of you.</span></div><div class="c">On your own time</div>
+<div class="lbl">How Long</div><div class="c g">Twelve weeks, Wednesdays 7:00 to 8:30 PM Central, January 13 to March 31</div><div class="c">Three months, two sessions a month</div><div class="c">At your own pace</div>
+<div class="lbl">A Leader<span class="sm">Someone beside you: a leader from our team who comes to know your story and walks it with you</span></div><div class="c g">Every week, with the group</div><div class="c">Six one-on-one sessions</div><div class="c">When you want to talk with our team: the first conversation is free, then $135 a session</div>
+<div class="lbl">The Course<span class="sm">Scripture, one week at a time: the workbook and one focus a week</span></div><div class="c g"><svg aria-label="Included" role="img" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A5A26" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></div><div class="c"><svg aria-label="Included" role="img" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A5A26" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></div><div class="c"><svg aria-label="Included" role="img" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A5A26" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+<div class="lbl">Your Story<span class="sm">A story you can read back: short pieces you write at turning points, kept on your own page</span></div><div class="c g"><svg aria-label="Included" role="img" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A5A26" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></div><div class="c"><svg aria-label="Included" role="img" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A5A26" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></div><div class="c"><svg aria-label="Included" role="img" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A5A26" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+<div class="lbl">A Witness<span class="sm">Someone who stays: a person you choose from your own life, who sees your story as you share it</span></div><div class="c g"><svg aria-label="Included" role="img" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A5A26" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></div><div class="c"><svg aria-label="Included" role="img" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A5A26" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> <span class="sm">Your leader walks with you first, then hands that place to the person you choose</span></div><div class="c"><svg aria-label="Included" role="img" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A5A26" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+<div class="lbl">Research<span class="sm">Wisdom for the road: what trusted experts have learned about the very thing you're working through</span></div><div class="c g"><svg aria-label="Included" role="img" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A5A26" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></div><div class="c"><svg aria-label="Included" role="img" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A5A26" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></div><div class="c"><svg aria-label="Included" role="img" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A5A26" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+<div class="lbl">Price</div><div class="c g">$75 a week</div><div class="c">$270 a month<span class="sm">$135 a session</span></div><div class="c">$495, once</div>
+<div class="lbl">Total</div><div class="c g"><b>$900</b>, billed week by week</div><div class="c"><b>$810</b></div><div class="c"><b>$495</b></div>
+<div class="lbl">Starts</div><div class="c g">Wednesday, January 13</div><div class="c">After a free first conversation</div><div class="c">Once every week's teaching is in place; we'll tell you the day</div>
+<div class="lbl ft"></div>
+<div class="c g ft"><a href="#" data-act="waitlist" class="fillbtn">Ask for a Seat</a></div>
+<div class="c ft"><a href="#" data-bridge="talkFirst" class="walk">Talk First</a></div>
+<div class="c ft"><a href="#" data-act="waitlist" class="walk">Keep My Place</a></div>
+</div>
+</div>
+<div style="max-width:760px;display:flex;flex-direction:column;gap:8px;font-size:14px;color:#5F6673;text-align:center;margin-top:6px">
+<p style="margin:0;font-size:14px;color:#5F6673">With a Group, your seat is held for all twelve weeks, so a week you miss is still billed.</p>
+<p style="margin:0;font-size:14px;color:#5F6673">With a Group or With Coaching, if you have to stop, tell us, and billing stops after your last week or month.</p>
+<p style="margin:0;font-size:14px;color:#5F6673">Research comes with every way. After the course, it can go on with you for $19 a month.</p>
+<p style="margin:0;font-size:14px;color:#5F6673">A witness is someone from your own life you invite to see your story when you're ready. It might be a friend, a mentor or a pastor. They see only what you choose to share.</p>
+</div>
+</section>
+
+<section class="sec">
+<h2 class="h2">What a Week Holds</h2>
+<p>Each week opens with its one focus. You read that week's chapter in the workbook first. Then the group meets, you meet with your leader on your session weeks, or you watch that week's teaching on your own. In a group, each man can share what helped and what was hard, and no one is graded.</p>
+<p>At a few turning points you write a short piece, such as a lament, a stone of remembrance and, at the close, a piece on ending well. Each one is kept on your own page.</p>
+</section>
+
+<section class="sec">
+<h2 class="h2">Our First Group</h2>
+<p>Our first group of men walked Breaking Free this fall, twelve weeks from October to December. We didn't charge them, because we would not charge for this work until we had walked it once with men and listened. They told us every week what helped and what didn't, and the January course carries changes that came from what they said.</p>
+</section>
+
+<section class="sec">
+<h2 class="h2">Who It's For</h2>
+<p>Christian men who want to stop watching porn and overcome lust, and are tired of carrying it alone. Men who have tried to quit and keep coming back to it. Men who walked this road before and want to step back in with men who are walking it now.</p>
+<p>Breaking Free is a course you walk with a group, with coaching or on your own. It is not counseling. If what you need is a licensed counselor, we'll tell you plainly.</p>
+</section>
+
+<section id="how-to-begin" class="sec">
+<h2 class="h2">How to Begin</h2>
+<ol style="margin:0;padding-left:24px;display:flex;flex-direction:column;gap:10px;list-style:decimal;font-size:17px">
+<li style="margin:0;padding:0">Ask for a seat, or keep your place for On Your Own.</li>
+<li style="margin:0;padding:0">A short conversation with our team about where you are and whether this is the next right step for you now. You'll hear from us within two business days.</li>
+<li style="margin:0;padding:0">Your first group night on Wednesday, January 13, your first session with your leader, or, On Your Own, the day the teaching opens.</li>
+</ol>
+<div style="display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;margin-top:8px">
+<a href="#" data-act="waitlist" class="fillbtn">Ask for a Seat</a>
+<p style="margin:0;text-align:center">Rather talk first? <a href="#" data-bridge="talkFirst" class="walk">Book a free first conversation</a></p>
+<p style="margin:0;color:#5F6673;font-size:14px;text-align:center">If cost is what stands in the way, tell us in the first conversation. What you send goes only to our team.</p>
+</div>
+</section>
+
+</div>
+<script>
+(function(){
+  var B = window.APBF_BRIDGES || APBF_BRIDGES;
+  var root = document.getElementById('apbf-top');
+  window.APBF_BRIDGES = B;
+  function wire() {
+    var as = document.querySelectorAll('[data-act="waitlist"]');
+    for (var i = 0; i < as.length; i++) {
+      if (as[i].getAttribute('data-wired')) continue;
+      as[i].setAttribute('data-wired', '1');
+      as[i].addEventListener('click', function (e) {
+        e.preventDefault();
+        var btn = document.getElementById(B.waitlist.nativeButtonId);
+        if (btn) { btn.click(); }
+      });
+    }
+    var bs = document.querySelectorAll('[data-bridge]');
+    for (var j = 0; j < bs.length; j++) {
+      var item = B[bs[j].getAttribute('data-bridge')];
+      if (item && item.url) {
+        bs[j].setAttribute('href', item.url);
+        if (item.url.indexOf('https://ancientpathcoaching.com') !== 0) { bs[j].setAttribute('target', '_blank'); bs[j].setAttribute('rel', 'noopener'); }
+      }
+    }
+  }
+  wire();
+  document.addEventListener('DOMContentLoaded', wire);
+  window.addEventListener('load', wire);
+})();
+</script>
+</div>
