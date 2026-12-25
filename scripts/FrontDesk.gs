@@ -2342,7 +2342,7 @@ const CARD_WORDS_ = {
     const words = answerLines_(x);
     return Object.assign({
       title: x.F ? 'Read ' + x.F + '’s answers' : 'Read his answers',
-      why: 'He answered the Before We Meet questions' + agoPh_(x) + '. Read them before you reach out.',
+      why: 'He answered the Before We Meet questions' + agoPh_(x) + '. Read them before you reach out.', care: careAnswers_(x, words),
       when: waitingSince_(x), button: 'Done', word: 'Done', from: manFrom_(x, 'His answers, in his words', words.length ? words : ['The answers could not be read just now.'], 'Answers tab · ' + x.src)
     }, wentDone_(x, 'Done'));
   },
@@ -2350,7 +2350,7 @@ const CARD_WORDS_ = {
     const words = answerLines_(x);
     return Object.assign({
       title: x.F ? 'Read what ' + x.F + ' added' : 'Read what he added',
-      why: 'He wrote more' + agoPh_(x) + ', under Since we met. Read it, then reach out.',
+      why: 'He wrote more' + agoPh_(x) + ', under Since we met. Read it, then reach out.', care: careAnswers_(x, words),
       when: waitingSince_(x), button: 'Done', word: 'Done', from: manFrom_(x, 'What he added, in his words', words.length ? words : ['What he added could not be read just now.'], 'Answers tab · ' + x.src)
     }, wentDone_(x, 'Done'));
   },
@@ -2477,7 +2477,7 @@ const CARD_WORDS_ = {
 /** The extra lines a roster date adds to a man's record line. */
 function ro_(ro, field, words) { return ro && ro[field] ? [words.charAt(0).toUpperCase() + words.slice(1) + ' ' + fmtC_(ro[field], 'MMM d')] : []; }
 
-const CARD_FIELDS_ = ['title', 'ftitle', 'fwhy', 'why', 'then', 'fthen', 'button', 'word', 'went', 'fwent', 'dropWent', 'wordBy', 'when', 'serves', 'moment', 'kind', 'from', 'rec', 'start', 'moves', 'checkButtons', 'linkLabel', 'notice', 'reply', 'pic'];
+const CARD_FIELDS_ = ['title', 'ftitle', 'fwhy', 'why', 'then', 'fthen', 'button', 'word', 'went', 'fwent', 'dropWent', 'wordBy', 'when', 'serves', 'moment', 'kind', 'from', 'rec', 'start', 'moves', 'checkButtons', 'linkLabel', 'notice', 'reply', 'pic', 'care'];
 /**
  * The new fields for one action. The action's own fields (key owner do for because link firstSeen rule asked note raised touched) stay exactly as they are.
  * Never throws: a card whose words cannot be written keeps the generic five lines.
@@ -2486,6 +2486,8 @@ function presentAction_(a, ctx) {
   const x = cardFacts_(a, ctx);
   let w;
   try { w = (CARD_WORDS_[x.kind] || CARD_WORDS_._generic)(x); } catch (e) { w = CARD_WORDS_._generic(x); }
+  // build 59: an answer on his road is looked at too, only his own line
+  if (x.kind === 'hisroad' && /^hisroad:answer:/.test(String(x.key))) { const m = /His answer: “([\s\S]*)”/.exec(String(a.because || '')); if (m) w.care = careAnswers_(x, [m[1]]); }
   const out = Object.assign({}, a);
   CARD_FIELDS_.forEach(f => { if (w[f] !== undefined && w[f] !== null && w[f] !== '') out[f] = w[f]; });
   // build 34: Done is retired. The card carries the acts that do its work (acts), or says it has none yet (noAct); the page draws no Done either way.
@@ -9371,13 +9373,16 @@ function contactLines_(fields) {
   return out.length ? out : null;
 }
 function contactMessage_(id) {
-  const ck = 'fd:contactmsg2:' + id, cache = CacheService.getScriptCache();
+  const ck = 'fd:contactmsg3:' + id, cache = CacheService.getScriptCache();
   try { const v = cache.get(ck); if (v) return JSON.parse(v); } catch (e) {}
   try {
     const m = GmailApp.getMessageById(id); if (!m) return null;
     const text = String(m.getPlainBody() || '').replace(/https?:\/\/\S+/g, '').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, 1500);
     let lines = null; try { lines = contactLines_(contactFields_(m.getBody() || '', m.getPlainBody() || '')); } catch (e) { lines = null; } // build 39: each form field on its own line
-    const o = { from: String(m.getFrom() || ''), subject: String(m.getSubject() || ''), at: m.getDate().toISOString(), text: lines ? lines.join('\n').slice(0, 1500) : text };
+    // build 59: looked at whole, before any of it is cut for the card
+    const whole = String(m.getSubject() || '') + '\n' + (lines ? lines.join('\n') : '') + '\n' + String(m.getPlainBody() || '');
+    const o = { from: String(m.getFrom() || ''), replyTo: String((m.getReplyTo && m.getReplyTo()) || ''), subject: String(m.getSubject() || ''), at: m.getDate().toISOString(), text: lines ? lines.join('\n').slice(0, 1500) : text,
+      care: typeof careWordsIn_ === 'function' && careWordsIn_(whole) };
     try { cache.put(ck, JSON.stringify(o), 21600); } catch (e) {}
     return o;
   } catch (e) { return null; }
@@ -9585,7 +9590,7 @@ const CARD_NEW_WORDS_ = {
     const lines = m && m.text ? m.text.split(/\n+/).map(s => s.trim()).filter(Boolean) : [String(x.a.because || '')];
     return { title: x.F ? 'Reply to ' + x.F + '’s message' : 'Reply to his message', why: x.a.because, when: waitingSince_(x),
       from: recordFrom_(x, 'From his message', [x.a.because], 0),
-      reply: { message: lines.slice(0, 40), subject: m ? m.subject : '', ph: 'Write your reply to ' + (x.F || 'him') } };
+      reply: { message: lines.slice(0, 40), subject: m ? m.subject : '', ph: 'Write your reply to ' + (x.F || 'him') }, care: careContact_(x, m) };
   },
   draft: (x) => ({ title: capFirst_(x.a.do), why: String(x.a.because || '').replace(/\s*(?:Tick this row to approve|Reply approved, or name edits).*$/i, '').trim(), when: waitingSince_(x), linkLabel: 'Open the draft',
     from: recordFrom_(x, 'From the drafting run', [x.a.for ? 'The search phrase: ' + x.a.for : '', String(x.a.because || '').replace(/\s*(?:Tick this row to approve|Reply approved, or name edits).*$/i, '').trim()].filter(Boolean), 0) }),
@@ -9595,6 +9600,32 @@ const CARD_NEW_WORDS_ = {
   concerns: (x) => ({ title: capFirst_(x.a.do).replace(/:.*$/, ''), why: 'Each line is one change to the list of concerns the Read door shows. Accept writes it at once; Set aside leaves it as it is.', when: waitingSince_(x),
     from: recordFrom_(x, 'From the Concerns tab of the Guide sheet', [x.a.for ? 'The ' + x.a.for : '', 'The monthly look at what men asked, read, and searched'].filter(Boolean), 0) })
 };
+
+/** build 59: a message that may mean danger marks its card (a yes, never the words) and queues one text to our team. */
+function careContact_(x, m) {
+  try {
+    if (typeof careWordsIn_ !== 'function' || !(m ? m.care : careWordsIn_(x.a.because))) return undefined;
+    let email = '';
+    if (m) {
+      try {
+        const inb = rows_(SpreadsheetApp.openById(FD.SHEET_ID).getSheetByName('Inbound')).filter((r) => String(r['message id']) === String(x.key).slice('contact:'.length))[0] || {};
+        const to = replyTarget_(m.replyTo, m.from, inb['email']); email = to ? to.to : '';
+      } catch (e) { email = ''; }
+    }
+    careQueue_(String(x.key), x.F, m && m.at, email);
+    return true;
+  } catch (e) { return undefined; }
+}
+
+/** build 59: the same look at a man's answers, and at what he added. Only his own lines are read, never our questions. */
+function careAnswers_(x, words) {
+  try {
+    const own = x.kind === 'ans' ? words.filter((w, i) => i % 2 === 1) : words;
+    if (typeof careWordsIn_ !== 'function' || !careWordsIn_(own.join('\n'))) return undefined;
+    careQueue_(String(x.key), x.F, '', keyEmail_(x.key));
+    return true;
+  } catch (e) { return undefined; }
+}
 
 // ---- the acts each new card carries ----
 function newActsOf_(x, out) {
