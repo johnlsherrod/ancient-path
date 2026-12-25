@@ -1,4 +1,7 @@
 /**
+ * Ancient Path — Front Desk · build 59 · The new desk can finish a card (desk-1, Dec 25, 2026; John: "yes", to the reply, approve and decide cards on the new desk). Three calls open to our team's platform sign-in beside card_act and undo: card_more (read one card's message, picture, source, story or update lines; nothing written, nothing kept on the platform), workshop_send and ask. Paste, Save, Deploy → Manage deployments → the pencil → New version → Deploy.
+ */
+/**
  * Ancient Path — Front Desk · build 58 · Answers In (Dec 19, 2026; John's Before We Meet build 10, item 7: "When answers reach the Front Desk Answers tab, send John one email from the Front Desk script: subject [name]'s Before We Meet answers are in, one line, a link to the row. No answer text in the email."). Built on the live build 57, read back from the Google Drive connector (byte for byte scripts/FrontDesk.gs on main), so everything in 57 is kept.
  *   1. bwmAnswers_: the moment a man's FIRST answers are written to the Answers tab, one email goes to John (the script's own account): subject "<name>'s Before We Meet answers are in" (his email address when no name came), one line, "Open the Answers row" holding a link to that row on the Answers tab (apSend_, AP-LINK 1). No answer text, no door, no question: his name and the row only.
  *   2. Once per man: the email goes only when a new "first" row is written, and that row is written once per address (the hash), so a second press, a replay or a Since-we-met note sends nothing. A note added later (kind "added") sends no email. Logged on Sends as "Answers in (to John)".
@@ -683,7 +686,7 @@
  */
 
 const FD = {
-  BUILD: '58',
+  BUILD: '59',
   OWN: [{ email: 'john@ancientpathcoaching.com', name: 'John Sherrod' }, { email: 'johnsherrodtest@gmail.com', name: 'John Sherrod' }], // build 39: our own addresses, which an admin may press Text him on (isOurs_ keeps them off the Roster and out of every count)
   SHEET_ID: '1aKaSP8R4kn-UrVBMzuoEXJ9yQll1oB3p3Z_64Icmrvw',
   SIGNALS_SHEET_ID: '1s79xljKjt-sYCZin0-oRFp5swxcETS0a4gzr126_Dns',
@@ -2789,7 +2792,7 @@ function voiceUndoRun_(key, rec) {
     return;
   }
 }
-function actionUndo_(who, b) { return pressLock_('undo', who, b, () => actionUndoDo_(who, b)); }
+function actionUndo_(who, b) { return pressLock_(b.platform ? '' : 'undo', who, b, () => actionUndoDo_(who, b)); }
 /**
  * undo { actionKey, mode: 'undo' | 'reopen' } → { ok, card }. Undo works for ten minutes after the press, Reopen for seven days; after that the answer is
  * { error: 'undo_expired' } or { error: 'reopen_expired' }. The Actions row goes back to open (done at, done by and mark done by hand cleared); a move or check card puts its
@@ -3092,7 +3095,7 @@ function deskFeedPush_(s) {
  * (auth/v1/user, with the platform's publishable key); the email must be an admin on the People tab, as a desk key's is. The answer is
  * kept for five minutes under the sign-in's hash, never the sign-in itself. Only card_act and undo come this way.
  */
-const PLATFORM_AUTH_ = 'https://eyiqlyaridagclnbxhzy.supabase.co/auth/v1/user', PLATFORM_ACTIONS_ = { card_act: 1, undo: 1 };
+const PLATFORM_AUTH_ = 'https://eyiqlyaridagclnbxhzy.supabase.co/auth/v1/user', PLATFORM_ACTIONS_ = { card_act: 1, undo: 1, card_more: 1, workshop_send: 1, ask: 1 }; // build 59: the new desk reads a card's own words, sends the team update and asks the desk
 function whoPlatform_(token, action) {
   const t = String(token || '');
   if (!PLATFORM_ACTIONS_[action]) throw { code: 'bad_action' };
@@ -5783,6 +5786,7 @@ function deskRun_(b) {
     if (action === 'text_notice') return textNotice_(who, b); // build 38: the owed notice, asked right after the card without waiting
     if (action === 'text_undo') return textUndo_(who, b); // build 38: the card comes off for ten minutes
     if (action === 'text_mail') return textMail_(who, b); // build 38: Email him instead; the desk's own email, never a mailto link
+    if (action === 'card_more') return cardMore_(who, b); // build 59
     if (action === 'card_act') return cardAct_(who, b); // build 34: Handled another way · Kept · Drop · Bring it · Not for the room · Filed
     if (action === 'undo') return actionUndo_(who, b); // build 30: Undo for ten minutes, Reopen for the week
     if (action === 'notes_page') return notesPage_(who, b); // build 30: the whole facilitator page, drawn on the desk
@@ -5963,7 +5967,7 @@ function dayStamp_() { return Utilities.formatDate(new Date(), FD.TZ, 'yyyy-MM-d
 
 // ---- the desk, by role ----
 // ---- build 48: the desk answer is kept for 60 seconds per person; any press (anything but a read) and every feed write starts a new generation, so a press is never shown stale ----
-const DESK_READ_ACTIONS_ = { desk: 1, ping: 1, ask: 1, answers: 1, notes_page: 1, text_plan: 1, ask_text: 1 };
+const DESK_READ_ACTIONS_ = { desk: 1, ping: 1, ask: 1, answers: 1, notes_page: 1, text_plan: 1, ask_text: 1, card_more: 1 };
 const DESK_CACHE_S_ = 600, DESK_CHUNK_ = 60000;
 function deskGen_() { try { return CacheService.getScriptCache().get('fd:gen') || '0'; } catch (e) { return '0'; } }
 function deskGenBump_() { try { CacheService.getScriptCache().put('fd:gen', String(Date.now()), 21600); } catch (e) {} }
@@ -7032,7 +7036,7 @@ function workshopSend_(who, b) {
   const key = String(b.actionKey || '').trim();
   if (!WORKSHOP_KEY_.test(key)) throw { code: 'bad_action' };
   const keep = Array.isArray(b.keep) ? b.keep.map(Number).filter(n => isFinite(n)) : [];
-  return pressLock_('workshop_send', who, b, () => {
+  return pressLock_(b.platform ? '' : 'workshop_send', who, b, () => {
     const ss = SpreadsheetApp.openById(FD.SHEET_ID);
     ensureBuild30_(ss);
     const sh = ss.getSheetByName('Actions'), H = headerIndex_(sh), data = sh.getDataRange().getValues();
@@ -7040,6 +7044,7 @@ function workshopSend_(who, b) {
       if (String(data[i][H['key']] || '').trim() !== key) continue;
       if (data[i][H['status']] === 'done') return { ok: true, already: true, key: key };
       const all = String(data[i][H['because']] || '').split(/\n/).map(l => l.trim()).filter(Boolean);
+      if (Array.isArray(b.was) && b.was.map(String).join('\n') !== all.join('\n')) throw { code: 'lines_changed' }; // build 59: the lines on the page are no longer the lines on the row
       const lines = keep.filter((n, j) => keep.indexOf(n) === j && n >= 0 && n < all.length).sort((x, y) => x - y).map(n => all[n].replace(/(\w)'(\w)/g, '$1’$2'));
       workshopKeepOrig_(key, all.join('\n'));
       sh.getRange(i + 1, H['because'] + 1).setValue(lines.join('\n'));
@@ -8785,6 +8790,27 @@ function actUndoRun_(key, rec) {
   else if (rec.kind === 'signal') signalUndo_(rec); // build 55: the choice is taken back on the platform record, or the undo says it cannot
 }
 
+// ---- card_more (build 59): one card's own words, asked for when the card opens on the platform's desk ----
+/**
+ * The platform keeps only each card's own words and its presses (health-6). A person's message, the picture, "Where this came from", an offered
+ * story and a team update's lines stay here; this hands them to our team's signed-in desk for the one card that is open, and nothing is written.
+ */
+function cardMore_(who, b) {
+  const key = String(b.actionKey || '');
+  if (!/^[a-z]+:\S+$/.test(key) || key.length > 200) throw { code: 'bad_action' };
+  if (!canClose_(who, key)) throw { code: 'not_yours' };
+  const card = cardFromFeed_(SpreadsheetApp.openById(FD.SHEET_ID), key);
+  if (!card) throw { code: 'none' };
+  const kind = kindOfKey_(key), out = { ok: true, key: key };
+  if (card.reply) out.reply = { subject: String(card.reply.subject || ''), message: (card.reply.message || []).slice(0, 40).map(String) };
+  if (card.pic) out.pic = String(card.pic);
+  if (card.from) out.from = { head: String(card.from.head || ''), lines: (card.from.lines || []).slice(0, 80).map(String), src: String(card.from.src || '') };
+  if (card.story) out.story = card.story;
+  if (kind === 'draft' && /^https:\/\//.test(String(card.link || ''))) out.link = String(card.link);
+  if (kind === 'workshop') out.lines = String(card.because || '').split(/\n/).map((l) => l.trim()).filter(Boolean);
+  return out;
+}
+
 // ---- card_act: the press that carries out a card's act ----
 function cardAct_(who, b) {
   const key = String(b.actionKey || ''), act = String(b.act || '');
@@ -8802,14 +8828,14 @@ function cardAct_(who, b) {
   if (CHOOSE_ACT_.test(act)) okFor[act] = true; // build 50: choicePress_ checks the row's own choices
   if (!okFor[act]) throw { code: 'bad_action' };
   if (!canClose_(who, key)) throw { code: 'not_yours' };
-  return pressLock_('card_act', who, b, () => cardActDo_(who, key, act, b));
+  return pressLock_(b.platform ? '' : 'card_act', who, b, () => cardActDo_(who, key, act, b)); // build 59: a press from the platform is never queued; it is told busy, so it is never shown as done when it may not be
 }
 function cardActDo_(who, key, act, b) {
   const ss = SpreadsheetApp.openById(FD.SHEET_ID);
   ensureBuild30_(ss);
   const row = rows_(ss.getSheetByName('Actions')).filter(r => String(r['key'] || '').trim() === key)[0];
   if (!row) throw { code: 'none' };
-  if (String(row['status']) === 'done') return actionClose_(who, key, {}); // pressed twice: answered, nothing written again
+  if (String(row['status']) === 'done') return Object.assign({ already: true }, actionClose_(who, key, {})); // pressed twice: answered, nothing written again
   const kd = kindOfKey_(key);
   if (CHOOSE_ACT_.test(act)) return choicePress_(who, key, act, b || {}, row); // build 50
   if (kd === 'note' && (act === 'kept' || act === 'drop') && noteMail_(row['because'])) throw { code: 'bad_action' }; // a note that carries an email for the room is sent, not kept
