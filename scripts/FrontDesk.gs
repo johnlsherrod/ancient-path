@@ -1,4 +1,7 @@
 /**
+ * Ancient Path — Front Desk · build 59 · The new desk can finish a card (desk-1, Dec 25, 2026; John: "yes", to the reply, approve and decide cards on the new desk). card_more also hands over the email a card's Send would send (the seat email, the wait-list welcome, a note or the one ask to the room), and a send from the platform goes only if that is still the email. Three calls open to our team's platform sign-in beside card_act and undo: card_more (read one card's message, picture, source, story or update lines; nothing written, nothing kept on the platform), workshop_send and ask. Paste, Save, Deploy → Manage deployments → the pencil → New version → Deploy.
+ */
+/**
  * Ancient Path — Front Desk · build 58 · Answers In (Dec 19, 2026; John's Before We Meet build 10, item 7: "When answers reach the Front Desk Answers tab, send John one email from the Front Desk script: subject [name]'s Before We Meet answers are in, one line, a link to the row. No answer text in the email."). Built on the live build 57, read back from the Google Drive connector (byte for byte scripts/FrontDesk.gs on main), so everything in 57 is kept.
  *   1. bwmAnswers_: the moment a man's FIRST answers are written to the Answers tab, one email goes to John (the script's own account): subject "<name>'s Before We Meet answers are in" (his email address when no name came), one line, "Open the Answers row" holding a link to that row on the Answers tab (apSend_, AP-LINK 1). No answer text, no door, no question: his name and the row only.
  *   2. Once per man: the email goes only when a new "first" row is written, and that row is written once per address (the hash), so a second press, a replay or a Since-we-met note sends nothing. A note added later (kind "added") sends no email. Logged on Sends as "Answers in (to John)".
@@ -683,7 +686,7 @@
  */
 
 const FD = {
-  BUILD: '58',
+  BUILD: '59',
   OWN: [{ email: 'john@ancientpathcoaching.com', name: 'John Sherrod' }, { email: 'johnsherrodtest@gmail.com', name: 'John Sherrod' }], // build 39: our own addresses, which an admin may press Text him on (isOurs_ keeps them off the Roster and out of every count)
   SHEET_ID: '1aKaSP8R4kn-UrVBMzuoEXJ9yQll1oB3p3Z_64Icmrvw',
   SIGNALS_SHEET_ID: '1s79xljKjt-sYCZin0-oRFp5swxcETS0a4gzr126_Dns',
@@ -2339,7 +2342,7 @@ const CARD_WORDS_ = {
     const words = answerLines_(x);
     return Object.assign({
       title: x.F ? 'Read ' + x.F + '’s answers' : 'Read his answers',
-      why: 'He answered the Before We Meet questions' + agoPh_(x) + '. Read them before you reach out.',
+      why: 'He answered the Before We Meet questions' + agoPh_(x) + '. Read them before you reach out.', care: careAnswers_(x, words),
       when: waitingSince_(x), button: 'Done', word: 'Done', from: manFrom_(x, 'His answers, in his words', words.length ? words : ['The answers could not be read just now.'], 'Answers tab · ' + x.src)
     }, wentDone_(x, 'Done'));
   },
@@ -2347,7 +2350,7 @@ const CARD_WORDS_ = {
     const words = answerLines_(x);
     return Object.assign({
       title: x.F ? 'Read what ' + x.F + ' added' : 'Read what he added',
-      why: 'He wrote more' + agoPh_(x) + ', under Since we met. Read it, then reach out.',
+      why: 'He wrote more' + agoPh_(x) + ', under Since we met. Read it, then reach out.', care: careAnswers_(x, words),
       when: waitingSince_(x), button: 'Done', word: 'Done', from: manFrom_(x, 'What he added, in his words', words.length ? words : ['What he added could not be read just now.'], 'Answers tab · ' + x.src)
     }, wentDone_(x, 'Done'));
   },
@@ -2474,7 +2477,7 @@ const CARD_WORDS_ = {
 /** The extra lines a roster date adds to a man's record line. */
 function ro_(ro, field, words) { return ro && ro[field] ? [words.charAt(0).toUpperCase() + words.slice(1) + ' ' + fmtC_(ro[field], 'MMM d')] : []; }
 
-const CARD_FIELDS_ = ['title', 'ftitle', 'fwhy', 'why', 'then', 'fthen', 'button', 'word', 'went', 'fwent', 'dropWent', 'wordBy', 'when', 'serves', 'moment', 'kind', 'from', 'rec', 'start', 'moves', 'checkButtons', 'linkLabel', 'notice', 'reply', 'pic'];
+const CARD_FIELDS_ = ['title', 'ftitle', 'fwhy', 'why', 'then', 'fthen', 'button', 'word', 'went', 'fwent', 'dropWent', 'wordBy', 'when', 'serves', 'moment', 'kind', 'from', 'rec', 'start', 'moves', 'checkButtons', 'linkLabel', 'notice', 'reply', 'pic', 'care'];
 /**
  * The new fields for one action. The action's own fields (key owner do for because link firstSeen rule asked note raised touched) stay exactly as they are.
  * Never throws: a card whose words cannot be written keeps the generic five lines.
@@ -2483,6 +2486,8 @@ function presentAction_(a, ctx) {
   const x = cardFacts_(a, ctx);
   let w;
   try { w = (CARD_WORDS_[x.kind] || CARD_WORDS_._generic)(x); } catch (e) { w = CARD_WORDS_._generic(x); }
+  // build 59: an answer on his road is looked at too, only his own line
+  if (x.kind === 'hisroad' && /^hisroad:answer:/.test(String(x.key))) { const m = /His answer: “([\s\S]*)”/.exec(String(a.because || '')); if (m) w.care = careAnswers_(x, [m[1]]); }
   const out = Object.assign({}, a);
   CARD_FIELDS_.forEach(f => { if (w[f] !== undefined && w[f] !== null && w[f] !== '') out[f] = w[f]; });
   // build 34: Done is retired. The card carries the acts that do its work (acts), or says it has none yet (noAct); the page draws no Done either way.
@@ -2789,7 +2794,7 @@ function voiceUndoRun_(key, rec) {
     return;
   }
 }
-function actionUndo_(who, b) { return pressLock_('undo', who, b, () => actionUndoDo_(who, b)); }
+function actionUndo_(who, b) { return pressLock_(b.platform ? '' : 'undo', who, b, () => actionUndoDo_(who, b)); }
 /**
  * undo { actionKey, mode: 'undo' | 'reopen' } → { ok, card }. Undo works for ten minutes after the press, Reopen for seven days; after that the answer is
  * { error: 'undo_expired' } or { error: 'reopen_expired' }. The Actions row goes back to open (done at, done by and mark done by hand cleared); a move or check card puts its
@@ -3092,7 +3097,7 @@ function deskFeedPush_(s) {
  * (auth/v1/user, with the platform's publishable key); the email must be an admin on the People tab, as a desk key's is. The answer is
  * kept for five minutes under the sign-in's hash, never the sign-in itself. Only card_act and undo come this way.
  */
-const PLATFORM_AUTH_ = 'https://eyiqlyaridagclnbxhzy.supabase.co/auth/v1/user', PLATFORM_ACTIONS_ = { card_act: 1, undo: 1 };
+const PLATFORM_AUTH_ = 'https://eyiqlyaridagclnbxhzy.supabase.co/auth/v1/user', PLATFORM_ACTIONS_ = { card_act: 1, undo: 1, card_more: 1, workshop_send: 1, ask: 1 }; // build 59: the new desk reads a card's own words, sends the team update and asks the desk
 function whoPlatform_(token, action) {
   const t = String(token || '');
   if (!PLATFORM_ACTIONS_[action]) throw { code: 'bad_action' };
@@ -5783,6 +5788,7 @@ function deskRun_(b) {
     if (action === 'text_notice') return textNotice_(who, b); // build 38: the owed notice, asked right after the card without waiting
     if (action === 'text_undo') return textUndo_(who, b); // build 38: the card comes off for ten minutes
     if (action === 'text_mail') return textMail_(who, b); // build 38: Email him instead; the desk's own email, never a mailto link
+    if (action === 'card_more') return cardMore_(who, b); // build 59
     if (action === 'card_act') return cardAct_(who, b); // build 34: Handled another way · Kept · Drop · Bring it · Not for the room · Filed
     if (action === 'undo') return actionUndo_(who, b); // build 30: Undo for ten minutes, Reopen for the week
     if (action === 'notes_page') return notesPage_(who, b); // build 30: the whole facilitator page, drawn on the desk
@@ -5963,7 +5969,7 @@ function dayStamp_() { return Utilities.formatDate(new Date(), FD.TZ, 'yyyy-MM-d
 
 // ---- the desk, by role ----
 // ---- build 48: the desk answer is kept for 60 seconds per person; any press (anything but a read) and every feed write starts a new generation, so a press is never shown stale ----
-const DESK_READ_ACTIONS_ = { desk: 1, ping: 1, ask: 1, answers: 1, notes_page: 1, text_plan: 1, ask_text: 1 };
+const DESK_READ_ACTIONS_ = { desk: 1, ping: 1, ask: 1, answers: 1, notes_page: 1, text_plan: 1, ask_text: 1, card_more: 1 };
 const DESK_CACHE_S_ = 600, DESK_CHUNK_ = 60000;
 function deskGen_() { try { return CacheService.getScriptCache().get('fd:gen') || '0'; } catch (e) { return '0'; } }
 function deskGenBump_() { try { CacheService.getScriptCache().put('fd:gen', String(Date.now()), 21600); } catch (e) {} }
@@ -7032,7 +7038,7 @@ function workshopSend_(who, b) {
   const key = String(b.actionKey || '').trim();
   if (!WORKSHOP_KEY_.test(key)) throw { code: 'bad_action' };
   const keep = Array.isArray(b.keep) ? b.keep.map(Number).filter(n => isFinite(n)) : [];
-  return pressLock_('workshop_send', who, b, () => {
+  return pressLock_(b.platform ? '' : 'workshop_send', who, b, () => {
     const ss = SpreadsheetApp.openById(FD.SHEET_ID);
     ensureBuild30_(ss);
     const sh = ss.getSheetByName('Actions'), H = headerIndex_(sh), data = sh.getDataRange().getValues();
@@ -7040,6 +7046,7 @@ function workshopSend_(who, b) {
       if (String(data[i][H['key']] || '').trim() !== key) continue;
       if (data[i][H['status']] === 'done') return { ok: true, already: true, key: key };
       const all = String(data[i][H['because']] || '').split(/\n/).map(l => l.trim()).filter(Boolean);
+      if (Array.isArray(b.was) && b.was.map(String).join('\n') !== all.join('\n')) throw { code: 'lines_changed' }; // build 59: the lines on the page are no longer the lines on the row
       const lines = keep.filter((n, j) => keep.indexOf(n) === j && n >= 0 && n < all.length).sort((x, y) => x - y).map(n => all[n].replace(/(\w)'(\w)/g, '$1’$2'));
       workshopKeepOrig_(key, all.join('\n'));
       sh.getRange(i + 1, H['because'] + 1).setValue(lines.join('\n'));
@@ -8785,6 +8792,40 @@ function actUndoRun_(key, rec) {
   else if (rec.kind === 'signal') signalUndo_(rec); // build 55: the choice is taken back on the platform record, or the undo says it cannot
 }
 
+// ---- card_more (build 59): one card's own words, asked for when the card opens on the platform's desk ----
+/**
+ * The platform keeps only each card's own words and its presses (health-6). A person's message, the picture, "Where this came from", an offered
+ * story and a team update's lines stay here; this hands them to our team's signed-in desk for the one card that is open, and nothing is written.
+ */
+function cardMore_(who, b) {
+  const key = String(b.actionKey || '');
+  if (!/^[a-z]+:\S+$/.test(key) || key.length > 200) throw { code: 'bad_action' };
+  if (!canClose_(who, key)) throw { code: 'not_yours' };
+  const card = cardFromFeed_(SpreadsheetApp.openById(FD.SHEET_ID), key);
+  if (!card) throw { code: 'none' };
+  const kind = kindOfKey_(key), out = { ok: true, key: key };
+  if (card.reply) out.reply = { subject: String(card.reply.subject || ''), message: (card.reply.message || []).slice(0, 40).map(String) };
+  if (card.pic) out.pic = String(card.pic);
+  if (card.from) out.from = { head: String(card.from.head || ''), lines: (card.from.lines || []).slice(0, 80).map(String), src: String(card.from.src || '') };
+  if (card.story) out.story = card.story;
+  if (kind === 'draft' && /^https:\/\//.test(String(card.link || ''))) out.link = String(card.link);
+  if (kind === 'workshop') out.lines = String(card.because || '').split(/\n/).map((l) => l.trim()).filter(Boolean);
+  if (kind === 'seat' || kind === 'wl' || kind === 'note' || (kind === 'road' && roadLeverOf_(key) === 'referral')) out.mail = cardMail_(who, key, kind);
+  return out;
+}
+/** Build 59: the email a card's Send would send, word for word, read before it goes. Nothing is sent or written. null when there is none to show; next = the day the room may be asked again. */
+function cardMail_(who, key, kind) {
+  const ss = SpreadsheetApp.openById(FD.SHEET_ID), row = rows_(ss.getSheetByName('Actions')).filter((r) => String(r['key'] || '').trim() === key)[0];
+  if (!row) return null;
+  if (kind === 'road') { const t = roomAskText_(who, {}), again = t.asked ? new Date(new Date(t.asked).getTime() + 7 * 864e5) : null; return { to: t.to, subject: t.subject, body: t.body, next: again && again > new Date() ? again.toISOString() : '' }; }
+  if (kind === 'note') {
+    const m = noteMail_(row['because']); if (!m) return null; const cfg = readConfig_();
+    return { to: rows_(ss.getSheetByName('Room')).map(r => String(r['email'] || '').toLowerCase().trim()).filter(e => e && !isOurs_(cfg, e, '')).length, subject: m.subject, body: m.body };
+  }
+  const em = keyEmail_(key); if (!em) return null;
+  return Object.assign({ to: em }, kind === 'seat' ? seatMail_(row, ss, readConfig_()) : wlMail_(who, em, ss));
+}
+
 // ---- card_act: the press that carries out a card's act ----
 function cardAct_(who, b) {
   const key = String(b.actionKey || ''), act = String(b.act || '');
@@ -8802,14 +8843,14 @@ function cardAct_(who, b) {
   if (CHOOSE_ACT_.test(act)) okFor[act] = true; // build 50: choicePress_ checks the row's own choices
   if (!okFor[act]) throw { code: 'bad_action' };
   if (!canClose_(who, key)) throw { code: 'not_yours' };
-  return pressLock_('card_act', who, b, () => cardActDo_(who, key, act, b));
+  return pressLock_(b.platform ? '' : 'card_act', who, b, () => cardActDo_(who, key, act, b)); // build 59: a press from the platform is never queued; it is told busy, so it is never shown as done when it may not be
 }
 function cardActDo_(who, key, act, b) {
   const ss = SpreadsheetApp.openById(FD.SHEET_ID);
   ensureBuild30_(ss);
   const row = rows_(ss.getSheetByName('Actions')).filter(r => String(r['key'] || '').trim() === key)[0];
   if (!row) throw { code: 'none' };
-  if (String(row['status']) === 'done') return actionClose_(who, key, {}); // pressed twice: answered, nothing written again
+  if (String(row['status']) === 'done') return Object.assign({ already: true }, actionClose_(who, key, {})); // pressed twice: answered, nothing written again
   const kd = kindOfKey_(key);
   if (CHOOSE_ACT_.test(act)) return choicePress_(who, key, act, b || {}, row); // build 50
   if (kd === 'note' && (act === 'kept' || act === 'drop') && noteMail_(row['because'])) throw { code: 'bad_action' }; // a note that carries an email for the room is sent, not kept
@@ -8830,7 +8871,10 @@ function cardActDo_(who, key, act, b) {
     rec = reachSave_(em, kd === 'hisroad' ? String(row['do this'] || '').replace(/^.*?\u2014\s*/, '') : String(row['for'] || ''), String(row['owner'] || 'John')); // build 51: a road card names the man in its title
     how = 'Changed the follow-ups';
     went = 'Reaching out. “Follow up with ' + (firstOf_(row['for']) || 'him') + '” comes to ' + (firstOf_(row['owner']) || 'the owner') + '’s desk on ' + dayLong_(dayOf_(new Date(rec.due))) + '.';
-  } else if (act === 'send') { // build 36: the desk sends the mail; it cannot be taken back, so the press offers no Undo
+  } else if (act === 'send') {
+    // build 59: from the platform an email goes only as it was read on the card; if a date or a seat count has changed since, it isn't sent
+    if (b && b.platform) { const now_ = cardMail_(who, key, kd); if (!now_ || String(b.was || '') !== now_.subject + '\n' + now_.body) throw { code: 'mail_changed' }; }
+    // build 36: the desk sends the mail; it cannot be taken back, so the press offers no Undo
     rec = kd === 'seat' ? seatSend_(who, row) : kd === 'note' ? noteSend_(who, row) : kd === 'wl' ? wlSend_(who, row) : roadSend_(who, row);
     how = CLOSED_SENT_; went = rec.went; noUndo = true;
   } else { // filed
@@ -9067,18 +9111,22 @@ function seatLinks_(body) {
   t = t.replace(/the short form at (https?:\/\/[^\s]+?),(\s)/, '[the short form]($1),$2');
   return t.replace(/\]\(http:\/\/ancientpathcoaching\.com\//g, '](https://www.ancientpathcoaching.com/');
 }
+/** Build 59: the seat email whole, the same words for the card and the send. */
+function seatMail_(row, ss, cfg) {
+  const tpl = seatEmailApproved_();
+  if (!tpl) throw { code: 'no_seat_email' };
+  const m = seatEmailFill_(tpl, roomNights_(reminderRoom_(ss, cfg)), cfg.roomSize, firstOf_(row['for']));
+  return { subject: m.subject, body: seatLinks_(m.body) };
+}
 function seatSend_(who, row) {
   const key = String(row['key']), em = keyEmail_(key);
   if (!em) throw { code: 'bad_action' };
   const cfg = readConfig_(), ss = SpreadsheetApp.openById(FD.SHEET_ID);
-  const tpl = seatEmailApproved_();
-  if (!tpl) throw { code: 'no_seat_email' };
-  const nights = roomNights_(reminderRoom_(ss, cfg));
-  const mail = seatEmailFill_(tpl, nights, cfg.roomSize, firstOf_(row['for']));
+  const mail = seatMail_(row, ss, cfg);
   const me = Session.getEffectiveUser().getEmail();
   const opts = { name: 'Ancient Path Biblical Coaching', replyTo: cfg.reminderCc || 'jason@ancientpathcoaching.com' };
   if (cfg.reminderCc) opts.cc = cfg.reminderCc;
-  apSend_(em, mail.subject, seatLinks_(mail.body), opts);
+  apSend_(em, mail.subject, mail.body, opts);
   const now = new Date(), sends = ss.getSheetByName('Sends');
   if (sends) append_(sends, [[now, 'Seat email (from the desk)', mail.subject, me + (cfg.reminderCc ? ' · cc ' + cfg.reminderCc : ''), 1, 'sent by ' + (who && who.email)]]);
   return { kind: 'sent', to: em, subject: mail.subject, went: 'Sent. The approved seat email went to him from our desk, signed by Jason, with Jason copied. The Sends tab keeps the line.' };
@@ -9345,13 +9393,16 @@ function contactLines_(fields) {
   return out.length ? out : null;
 }
 function contactMessage_(id) {
-  const ck = 'fd:contactmsg2:' + id, cache = CacheService.getScriptCache();
+  const ck = 'fd:contactmsg3:' + id, cache = CacheService.getScriptCache();
   try { const v = cache.get(ck); if (v) return JSON.parse(v); } catch (e) {}
   try {
     const m = GmailApp.getMessageById(id); if (!m) return null;
     const text = String(m.getPlainBody() || '').replace(/https?:\/\/\S+/g, '').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, 1500);
     let lines = null; try { lines = contactLines_(contactFields_(m.getBody() || '', m.getPlainBody() || '')); } catch (e) { lines = null; } // build 39: each form field on its own line
-    const o = { from: String(m.getFrom() || ''), subject: String(m.getSubject() || ''), at: m.getDate().toISOString(), text: lines ? lines.join('\n').slice(0, 1500) : text };
+    // build 59: looked at whole, before any of it is cut for the card
+    const whole = String(m.getSubject() || '') + '\n' + (lines ? lines.join('\n') : '') + '\n' + String(m.getPlainBody() || '');
+    const o = { from: String(m.getFrom() || ''), replyTo: String((m.getReplyTo && m.getReplyTo()) || ''), subject: String(m.getSubject() || ''), at: m.getDate().toISOString(), text: lines ? lines.join('\n').slice(0, 1500) : text,
+      care: typeof careWordsIn_ === 'function' && careWordsIn_(whole) };
     try { cache.put(ck, JSON.stringify(o), 21600); } catch (e) {}
     return o;
   } catch (e) { return null; }
@@ -9559,7 +9610,7 @@ const CARD_NEW_WORDS_ = {
     const lines = m && m.text ? m.text.split(/\n+/).map(s => s.trim()).filter(Boolean) : [String(x.a.because || '')];
     return { title: x.F ? 'Reply to ' + x.F + '’s message' : 'Reply to his message', why: x.a.because, when: waitingSince_(x),
       from: recordFrom_(x, 'From his message', [x.a.because], 0),
-      reply: { message: lines.slice(0, 40), subject: m ? m.subject : '', ph: 'Write your reply to ' + (x.F || 'him') } };
+      reply: { message: lines.slice(0, 40), subject: m ? m.subject : '', ph: 'Write your reply to ' + (x.F || 'him') }, care: careContact_(x, m) };
   },
   draft: (x) => ({ title: capFirst_(x.a.do), why: String(x.a.because || '').replace(/\s*(?:Tick this row to approve|Reply approved, or name edits).*$/i, '').trim(), when: waitingSince_(x), linkLabel: 'Open the draft',
     from: recordFrom_(x, 'From the drafting run', [x.a.for ? 'The search phrase: ' + x.a.for : '', String(x.a.because || '').replace(/\s*(?:Tick this row to approve|Reply approved, or name edits).*$/i, '').trim()].filter(Boolean), 0) }),
@@ -9569,6 +9620,32 @@ const CARD_NEW_WORDS_ = {
   concerns: (x) => ({ title: capFirst_(x.a.do).replace(/:.*$/, ''), why: 'Each line is one change to the list of concerns the Read door shows. Accept writes it at once; Set aside leaves it as it is.', when: waitingSince_(x),
     from: recordFrom_(x, 'From the Concerns tab of the Guide sheet', [x.a.for ? 'The ' + x.a.for : '', 'The monthly look at what men asked, read, and searched'].filter(Boolean), 0) })
 };
+
+/** build 59: a message that may mean danger marks its card (a yes, never the words) and queues one text to our team. */
+function careContact_(x, m) {
+  try {
+    if (typeof careWordsIn_ !== 'function' || !(m ? m.care : careWordsIn_(x.a.because))) return undefined;
+    let email = '';
+    if (m) {
+      try {
+        const inb = rows_(SpreadsheetApp.openById(FD.SHEET_ID).getSheetByName('Inbound')).filter((r) => String(r['message id']) === String(x.key).slice('contact:'.length))[0] || {};
+        const to = replyTarget_(m.replyTo, m.from, inb['email']); email = to ? to.to : '';
+      } catch (e) { email = ''; }
+    }
+    careQueue_(String(x.key), x.F, m && m.at, email);
+    return true;
+  } catch (e) { return undefined; }
+}
+
+/** build 59: the same look at a man's answers, and at what he added. Only his own lines are read, never our questions. */
+function careAnswers_(x, words) {
+  try {
+    const own = x.kind === 'ans' ? words.filter((w, i) => i % 2 === 1) : words;
+    if (typeof careWordsIn_ !== 'function' || !careWordsIn_(own.join('\n'))) return undefined;
+    careQueue_(String(x.key), x.F, '', keyEmail_(x.key));
+    return true;
+  } catch (e) { return undefined; }
+}
 
 // ---- the acts each new card carries ----
 function newActsOf_(x, out) {
@@ -9763,12 +9840,15 @@ function facNoteBody_(first, f, night) {
 function wlWelcomeBody_(first, by) {
   return (first ? 'Hello ' + first + ',' : 'Hello,') + '\n\nThank you for raising your hand. You are on the January Breaking Free wait list, and every man on it hears from us within a week.\n\nYour one step now is [the short page that tells us where you are](' + SITE_BASE_ + '/before-we-meet).\n\nA short conversation with one of our team follows, and you will know where you stand within a week.\n\n' + by + '\nAncient Path';
 }
+/** Build 59: the wait-list welcome whole, the same words for the card and the send. */
+function wlMail_(who, em, ss) {
+  let first = ''; try { const m = rows_(ss.getSheetByName('Roster')).filter(r => String(r['email'] || '').toLowerCase().trim() === em)[0]; if (m) first = firstOf_(m['name'] || m['first name'] || ''); } catch (e) {}
+  return { subject: 'You are on the January wait list', body: wlWelcomeBody_(first, byOf_(who) || 'Our team') };
+}
 function wlSend_(who, row) {
   const em = keyEmail_(String(row['key'] || '')); if (!em || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) throw { code: 'bad_action' };
   const cfg = readConfig_(), ss = SpreadsheetApp.openById(FD.SHEET_ID), me = Session.getEffectiveUser().getEmail(), by = byOf_(who) || 'Our team';
-  let first = ''; try { const m = rows_(ss.getSheetByName('Roster')).filter(r => String(r['email'] || '').toLowerCase().trim() === em)[0]; if (m) first = firstOf_(m['name'] || m['first name'] || ''); } catch (e) {}
-  const subject = 'You are on the January wait list';
-  const body = wlWelcomeBody_(first, by);
+  const mail = wlMail_(who, em, ss), subject = mail.subject, body = mail.body;
   const opts = { name: by + ' · Ancient Path', replyTo: (who && who.email) || me };
   if (cfg.reminderCc) opts.cc = cfg.reminderCc;
   apSend_(em, subject, body, opts);

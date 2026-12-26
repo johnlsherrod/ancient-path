@@ -90,6 +90,7 @@ function careNowPull1_(c) {
     if (r.getResponseCode() !== 200) return null;
     const j = JSON.parse(r.getContentText()); return j && j.ok === true ? j : null;
   };
+  try { careWords_(call); } catch (e) { try { alert_('The danger-word texts could not be sent: ' + e + '\n' + (e.stack || '')); } catch (x) {} }
   try { careHands_(call); } catch (e) { try { alert_('Raised hands could not be read from the platform: ' + e + '\n' + (e.stack || '')); } catch (x) {} }
   const open = call('care_now_open'); if (!open || !(open.rows || []).length) return;
   const nums = careNumbers_();
@@ -111,6 +112,43 @@ function careNowPull1_(c) {
     }
     call('care_now_done', { p_id: t.id, p_texted: sent, p_note: has ? 'card already up' : ('card up; ' + sent + ' of ' + nums.length + ' texts') });
   });
+}
+
+// ---- words that may mean danger (build 59, desk-2; John: ruled Dec 24, 2026) ----
+/** The same list the platform's private.care_words reads. Looked for, never scored; a leader judges. */
+const CARE_WORDS_RE_ = /\b(kill(ing)? myself|end(ing)? (my life|it all)|tak(e|ing) my( own)? life|want(ed)? to die|wish i (was|were) dead|better off (dead|without me)|no reason to (live|be here)|(can't|cannot|can not) go on|(hurt|harm|cutt?)(ing)? myself|suicid[a-z]*|overdos[a-z]*|(going|want) to (hurt|kill) (him|her|them|someone|somebody)|(hurting|hitting|abusing) (my|a) (child|kid|son|daughter|wife)|(hits|beats|hurts) me)\b/i;
+function careWordsIn_(text) { return CARE_WORDS_RE_.test(String(text || '').replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, ' ')); }
+/** A message or answer that says so is queued once, whatever the desk does with its card. The address is kept only until the hold is recorded. No word of it is kept. */
+function careQueue_(key, name, at, email) {
+  const p = PropertiesService.getScriptProperties();
+  if (p.getProperty('fd:cared:' + key) || p.getProperty('fd:careq:' + key)) return;
+  p.setProperty('fd:careq:' + key, JSON.stringify({ person: String(name || ''), at: at || new Date().toISOString(), email: String(email || '') }));
+}
+/**
+ * For everything that may mean danger: campaign email to that address is held on the platform, and each care number gets one text with a first name,
+ * a last initial and a time. Never a word. The hold does not wait on the text, and a text that reached no one is tried again.
+ */
+function careWords_(call) {
+  const nums = careNumbers_();
+  const tell = (name, at) => {
+    const body = 'Ancient Path: something ' + (String(name || '').trim() ? careShort_(name) : 'a person') + ' sent at ' + careWhen_(at) + ' Central may mean they\u2019re in danger. Open Your Desk now: https://app.ancientpathcoaching.com/desk/ Reply STOP to end these texts.';
+    let n = 0; nums.forEach(to => { if (careText_(to, body)) n++; }); return n;
+  };
+  if (nums.length) {
+    const got = call('care_words_open');
+    ((got && got.rows) || []).forEach(r => { const n = tell(r.person, r.at); if (n) call('care_words_done', { p_id: r.id, p_texted: n }); });
+  }
+  const p = PropertiesService.getScriptProperties(), all = p.getProperties();
+  Object.keys(all).filter(k => k.indexOf('fd:careq:') === 0).forEach(k => {
+    let q = {}; try { q = JSON.parse(all[k]); } catch (e) {}
+    // each half is remembered as it succeeds, so a hold that can't be recorded yet never sends a second text
+    if (q.email && call('care_words_email', { p_email: q.email })) { q.email = ''; p.setProperty(k, JSON.stringify(q)); }
+    if (!q.told && tell(q.person, q.at)) { q.told = true; p.setProperty(k, JSON.stringify(q)); }
+    if (!q.told || q.email) return;
+    p.setProperty('fd:cared:' + k.slice('fd:careq:'.length), new Date().toISOString()); p.deleteProperty(k);
+  });
+  // the markers that stop a second text are kept two months, longer than any card stays
+  Object.keys(all).filter(k => k.indexOf('fd:cared:') === 0 && Date.now() - Date.parse(all[k]) > 60 * 864e5).forEach(k => p.deleteProperty(k));
 }
 
 /** support-7 H2: the account, already read (which sign-in, last visit, where they are, what is kept), in one line; '' when nothing was read. Never a word anyone wrote. */
