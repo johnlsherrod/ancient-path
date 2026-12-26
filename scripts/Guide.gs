@@ -1,4 +1,5 @@
-/* AP-GUIDE build 6 (6 Nov 2026: the piece table — the Pieces tab gains ten columns at the end, school · status · search title · search description · picture · next · keep · published · handed in · lives; the hourly refresh no longer rewrites what it does not own: the rows the Publisher writes (lives = ours) are kept whole, the hand-typed cells ride with their piece by id, and a published one is asked about, read and shown like any other; a blog post in the category Our stories is kind Story with its author; guide.js build 4) · build 5 · the Guide: the ask box and the concern doors on /read (10 Oct 2026)
+/* AP-GUIDE build 7 (26 Dec 2026: the address move — the hourly refresh reads our own article list, /article-list.json, once the site has moved, and the old site's list until then, with nothing to switch by hand; pictures come from our own site with it. A source that cannot be read, or answers with nothing, keeps its rows instead of dropping them.).
+ *   build 6 (6 Nov 2026: the piece table — the Pieces tab gains ten columns at the end, school · status · search title · search description · picture · next · keep · published · handed in · lives; the hourly refresh no longer rewrites what it does not own: the rows the Publisher writes (lives = ours) are kept whole, the hand-typed cells ride with their piece by id, and a published one is asked about, read and shown like any other; a blog post in the category Our stories is kind Story with its author; guide.js build 4) · build 5 · the Guide: the ask box and the concern doors on /read (10 Oct 2026)
  *   build 5 (12 Oct): a fifth outcome, "about" — a question about us (who we are, our team, how the work is carried, the paths,
  *   the courses, what it costs, how to begin) is answered from our own site pages, read hourly like the articles (GUIDE.PAGES),
  *   with the page it came from as a card and Let's talk. Site pages carry no concern and never stand behind a door.
@@ -63,7 +64,7 @@
  */
 
 const GUIDE = {
-  BUILD: 6,
+  BUILD: 7,
   SCHOOL: 'ancient-path',                                                           // the one school this Guide serves (the piece table's school column)
   PICTURES: 'https://lwfiles.mycourse.app/69ff74fa031fcc8033475300-public/',      // where a LearnWorlds post's picture file lives
   SHEET_NAME: 'Ancient Path — Guide',
@@ -71,6 +72,7 @@ const GUIDE = {
   SITE: 'https://www.ancientpathcoaching.com',
   FEED: 'https://script.google.com/macros/s/AKfycbxTfzmFY7NuXaGZIsPqxRDKpqakwXs5heeEGcp07aiTUG6Pzk9wJ0m8qubveVZoRCO3/exec?feed=published',
   BLOG: 'https://www.ancientpathcoaching.com/api/blogPostsAllPublicPaginated?limit=100&page=1&site_template=true',
+  OUR_LIST: 'https://www.ancientpathcoaching.com/article-list.json',               // the same list on our own site; it answers only after the address moves
   HUB: 'https://www.ancientpathcoaching.com/your-story',
   RELAY: 'https://script.google.com/macros/s/AKfycbwhyhcluoAKYVxUoKW6UnoN8Iab80DHLq_2snfTKu9i1gwSCkvBcH41HtNKFdlvGgkp/exec',
   HOUSE_MARK: 'You are "a first reader" for Ancient Path Biblical Coaching.',   // every request the relay accepts opens with this line
@@ -315,6 +317,14 @@ function refreshPieces_() {
   const pieces = [];
   const seen = {};
   const push = (p) => { if (!p || !p.id || seen[p.id]) return; seen[p.id] = 1; pieces.push(p); };
+  // a source that failed, or came back with nothing where there was something, keeps the rows it had: a missing answer is not a removed piece
+  const keepRows = (what, test) => {
+    const mine = Object.keys(old).map(k => old[k]).filter(r => String(r['lives'] || '') !== 'ours' && r['id'] && test(r) && !seen[String(r['id'])]);
+    mine.forEach(r => push({ id: String(r['id']), source: String(r['source']), kind: String(r['kind']), title: String(r['title']), who: String(r['who']), description: String(r['description']),
+      address: String(r['address']), body: String(r['body'] || ''), updated: String(r['updated'] || ''), given: '', givenBy: '', extra: {} }));
+    if (mine.length) log_('refresh', what + ' came back with nothing; ' + mine.length + ' row' + (mine.length === 1 ? '' : 's') + ' kept');
+  };
+  const isHub = (r) => String(r['source']) === 'story' && String(r['updated']) === 'hub', isFeed = (r) => String(r['source']) === 'story' && !isHub(r), isArticle = (r) => String(r['source']) === 'article';
 
   // 1. the Published feed — community pieces (JSON; the page reads the same feed as JSONP)
   try {
@@ -327,14 +337,16 @@ function refreshPieces_() {
         given: clean_(it.concern || ''), givenBy: 'man',
         extra: { 'school': GUIDE.SCHOOL, 'status': 'published', 'published': /^20\d\d-\d\d-\d\d/.test(String(it.at || '')) ? String(it.at).slice(0, 10) : '', 'lives': 'LearnWorlds' } });
     });
-  } catch (e) { log_('refresh', 'feed failed: ' + e); triage_('Guide refresh: the feed', e); }
+    if (!(j.pieces || []).length) keepRows('the feed', isFeed);
+  } catch (e) { log_('refresh', 'feed failed: ' + e); triage_('Guide refresh: the feed', e); keepRows('the feed', isFeed); }
 
   // 2. the founders' pieces baked into the hub (sections class="itow-piece" data-p="…")
   try {
     const html = fetch_(GUIDE.HUB);
     const re = /<section class="itow-piece"[^>]*data-p="([^"]+)"[^>]*>([\s\S]*?)<\/section>/g;
-    let m;
+    let m, found = 0;
     while ((m = re.exec(html))) {
+      found++;
       const pid = safeId_(m[1]), sec = m[2];
       const eb = (sec.match(/class="itow-eb">([\s\S]*?)<\/p>/) || [])[1], h3 = (sec.match(/<h3>([\s\S]*?)<\/h3>/) || [])[1], by = (sec.match(/itow-byline"><b>([\s\S]*?)<\/b>/) || [])[1];
       let text = textOf_(sec);
@@ -345,12 +357,14 @@ function refreshPieces_() {
         address: GUIDE.SITE + '/your-story?p=' + pid, body: text.slice(0, GUIDE.MAX_PIECE_CHARS), updated: 'hub', given: '', givenBy: '',
         extra: { 'school': GUIDE.SCHOOL, 'status': 'published', 'lives': 'LearnWorlds' } });
     }
-  } catch (e) { log_('refresh', 'hub failed: ' + e); triage_('Guide refresh: the hub', e); }
+    if (!found) keepRows('the hub', isHub);
+  } catch (e) { log_('refresh', 'hub failed: ' + e); triage_('Guide refresh: the hub', e); keepRows('the hub', isHub); }
 
   // 3. the blog's own list — articles; the body is read from the post page only when the post is new or changed
   try {
-    const j = JSON.parse(fetch_(GUIDE.BLOG));
-    (j.blogPosts || []).forEach(p => {
+    const j = articleList_();
+    if (!j.blogPosts.length) keepRows('the article list', isArticle);
+    j.blogPosts.forEach(p => {
       const slug = clean_(p.slug); if (!slug || GUIDE.SKIP_SLUGS[slug]) return;
       const id = 'article:' + slug, stamp = String(p.modified || p.published || '');
       const prev = old[id];
@@ -363,9 +377,9 @@ function refreshPieces_() {
       const isStory = cats.some(cn => cn.toLowerCase() === 'our stories');   // a post filed under Our stories is a story, told by its author
       push({ id: id, source: 'article', kind: isStory ? 'Story' : 'Article', title: clean_(p.title) || slug, who: isStory ? (clean_(p.author_name) || 'Ancient Path') : 'Ancient Path', description: firstSentence_(p.description || body),
         address: GUIDE.SITE + '/blog/' + slug, body: body.slice(0, GUIDE.MAX_PIECE_CHARS), updated: stamp, given: cat ? cat.name : '', givenBy: cat ? 'category' : '',
-        extra: { 'school': GUIDE.SCHOOL, 'status': 'published', 'picture': p.image ? GUIDE.PICTURES + clean_(p.image) : '', 'published': dayCentral_(p.published), 'lives': 'LearnWorlds' } });
+        extra: { 'school': GUIDE.SCHOOL, 'status': 'published', 'picture': articlePicture_(p.image), 'published': dayCentral_(p.published), 'lives': 'LearnWorlds' } });
     });
-  } catch (e) { log_('refresh', 'blog failed: ' + e); triage_('Guide refresh: the blog', e); }
+  } catch (e) { log_('refresh', 'blog failed: ' + e); triage_('Guide refresh: the blog', e); keepRows('the article list', isArticle); }
 
   // 4. our own pages — the source for a question about us; read again only when the page's words changed is not knowable, so read each hour (small pages)
   GUIDE.PAGES.forEach(pg => {
@@ -438,6 +452,20 @@ function refreshPieces_() {
   PropertiesService.getScriptProperties().setProperty('GUIDE_REFRESHED', new Date().toISOString());
   if (asked) log_('refresh', asked + ' concern' + (asked === 1 ? '' : 's') + ' assigned by Claude');
   return out.length;
+}
+
+/** The list of articles: our own site's file first (it answers once the address has moved), the old site's list until then. Nothing is switched by hand. */
+function articleList_() {
+  try { const j = JSON.parse(fetch_(GUIDE.OUR_LIST)); if (j && Array.isArray(j.blogPosts) && j.blogPosts.length) return j; } catch (e) { /* before the move this address holds no list */ }
+  const j = JSON.parse(fetch_(GUIDE.BLOG));
+  return { blogPosts: j && Array.isArray(j.blogPosts) ? j.blogPosts : [] };
+}
+
+/** An article picture's full address: our own site's (/files/...) after the move, a full address as it is, the old site's file name before it. */
+function articlePicture_(image) {
+  const i = clean_(image); if (!i) return '';
+  if (/^https?:/.test(i)) return i;
+  return i.charAt(0) === '/' ? GUIDE.SITE + i : GUIDE.PICTURES + i;
 }
 
 /** Claude reads one piece and names the one concern it carries, from the list (open or not). Returns the concern or null. */
