@@ -8818,9 +8818,12 @@ function cardMail_(who, key, kind) {
   const ss = SpreadsheetApp.openById(FD.SHEET_ID), row = rows_(ss.getSheetByName('Actions')).filter((r) => String(r['key'] || '').trim() === key)[0];
   if (!row) return null;
   if (kind === 'road') { const t = roomAskText_(who, {}), again = t.asked ? new Date(new Date(t.asked).getTime() + 7 * 864e5) : null; return { to: t.to, subject: t.subject, body: t.body, next: again && again > new Date() ? again.toISOString() : '' }; }
-  if (kind === 'note') return noteMail_(row['because']);
+  if (kind === 'note') {
+    const m = noteMail_(row['because']); if (!m) return null; const cfg = readConfig_();
+    return { to: rows_(ss.getSheetByName('Room')).map(r => String(r['email'] || '').toLowerCase().trim()).filter(e => e && !isOurs_(cfg, e, '')).length, subject: m.subject, body: m.body };
+  }
   const em = keyEmail_(key); if (!em) return null;
-  return kind === 'seat' ? seatMail_(row, ss, readConfig_()) : wlMail_(who, em, ss);
+  return Object.assign({ to: em }, kind === 'seat' ? seatMail_(row, ss, readConfig_()) : wlMail_(who, em, ss));
 }
 
 // ---- card_act: the press that carries out a card's act ----
