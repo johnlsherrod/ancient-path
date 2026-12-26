@@ -28,4 +28,19 @@ ok(X.DESK_READ_ACTIONS_.card_more === 1, 'reading a card changes nothing');
 ok(/pressLock_\(b\.platform \? '' : 'card_act'/.test(src) && /pressLock_\(b\.platform \? '' : 'workshop_send'/.test(src) && /pressLock_\(b\.platform \? '' : 'undo'/.test(src), 'a platform press is told busy, never queued');
 ok(/=== 'done'\) return Object\.assign\(\{ already: true \}, actionClose_/.test(src), 'a card already finished answers already, so nothing is shown as sent');
 ok(/code: 'lines_changed'/.test(src), 'the team update is not sent if its lines changed under the page');
+// the emails a card sends: read on the card first, and sent only as they were read
+{ const body = (n) => { const i = src.indexOf('function ' + n + '('); return src.slice(i, src.indexOf('\n}\n', i)); };
+  const mk = (rows, who) => new Function(...Object.keys(g), src + `
+;SpreadsheetApp = { openById: () => ({ getSheetByName: (n) => n }) }; rows_ = (n) => __rows[n] || []; byOf_ = () => 'John Sherrod'; readConfig_ = () => ({ roomSize: 8 }); actUndoSave_ = () => {}; ensureBuild30_ = () => {};
+let went = 0; wlSend_ = () => { went++; return { went: 'Sent.' }; }; actionClose_ = () => ({ ok: true });
+return { cardMail_, cardActDo_, sent: () => went };`)(...Object.values(g));
+  globalThis.__rows = { Actions: [{ key: 'wl:a@example.com', status: 'open', for: 'Al' }, { key: 'note:john:x', because: 'Subject: Tonight\n\nBring a pen.' }, { key: 'note:john:y', because: 'Call Dan' }], Roster: [{ email: 'a@example.com', name: 'Al Sample' }] };
+  const Y = mk(), w = Y.cardMail_(us, 'wl:a@example.com', 'wl');
+  ok(w.subject === 'You are on the January wait list' && /^Hello Al,/.test(w.body) && /John Sherrod\nAncient Path$/.test(w.body), 'the wait-list welcome is read whole, in his name and ours');
+  ok(Y.cardMail_(us, 'note:john:x', 'note').body === 'Bring a pen.' && Y.cardMail_(us, 'note:john:y', 'note') === null, 'a note to the room is read; a plain note has no email');
+  const go = (b) => thr(() => Y.cardActDo_(us, 'wl:a@example.com', 'send', b));
+  ok(go({ platform: true }) === 'mail_changed' && go({ platform: true, was: w.subject + '\nold words' }) === 'mail_changed' && Y.sent() === 0, 'an email nobody read, or one that changed since, is not sent');
+  go({ platform: true, was: w.subject + '\n' + w.body }); ok(Y.sent() === 1, 'the email that was read is the one that goes, once');
+  go({}); ok(Y.sent() === 2, 'the old desk sends as it always has');
+  ok(/seatMail_\(row, ss, cfg\)/.test(body('seatSend_')) && /wlMail_\(who, em, ss\)/.test(body('wlSend_')) && /roomAskText_\(who, b\)/.test(body('roomAskSend_')) && /noteMail_\(row\['because'\]\)/.test(body('noteSend_')), 'what is shown and what is sent come from the same place'); }
 console.log(pass + ' passed, ' + fail + ' failed'); process.exit(fail ? 1 : 0);
