@@ -28,4 +28,11 @@ const down = (name, body) => (name === 'care_words_email' ? null : call(name, bo
 X.careQueue_('contact:m3', 'Jo Roe', '', 'jo@sample.org'); X.careWords_(down); X.careWords_(down); X.careWords_(down);
 ok(texts.filter((t) => /Jo R\./.test(t.body)).length === 2 && props['fd:careq:contact:m3'], 'if the hold cannot be recorded yet, one text goes, not one a minute');
 X.careWords_(call); ok(!props['fd:careq:contact:m3'] && props['fd:cared:contact:m3'], 'and it finishes once the platform answers');
+{ // the day is named when it wasn't today
+  const fmt = (d, tz, f) => (f === 'h:mm a' ? '10:23 AM' : new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: tz }).format(d));
+  const Y = fn(P, { formatDate: fmt }); texts.length = 0;
+  Y.careQueue_('contact:m8', 'Old Note', '2026-12-02T16:23:00Z'); Y.careQueue_('contact:m9', 'New Note', new Date().toISOString()); Y.careWords_(() => ({ ok: true, rows: [] }));
+  ok(texts.some((t) => /Old N\. sent at 10:23 AM Central on Dec 2 may mean/.test(t.body)), 'an older message names its day');
+  ok(texts.some((t) => /New N\. sent at 10:23 AM Central may mean/.test(t.body)), 'one from today gives the time alone');
+}
 console.log(pass + ' passed, ' + fail + ' failed'); process.exit(fail ? 1 : 0);

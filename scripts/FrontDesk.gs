@@ -9632,7 +9632,7 @@ function careContact_(x, m) {
         const to = replyTarget_(m.replyTo, m.from, inb['email']); email = to ? to.to : '';
       } catch (e) { email = ''; }
     }
-    careQueue_(String(x.key), x.F, m && m.at, email);
+    careQueue_(String(x.key), x.F, (m && m.at) || String((x.a && x.a.firstSeen) || ''), email);
     return true;
   } catch (e) { return undefined; }
 }
@@ -9642,7 +9642,7 @@ function careAnswers_(x, words) {
   try {
     const own = x.kind === 'ans' ? words.filter((w, i) => i % 2 === 1) : words;
     if (typeof careWordsIn_ !== 'function' || !careWordsIn_(own.join('\n'))) return undefined;
-    careQueue_(String(x.key), x.F, '', keyEmail_(x.key));
+    careQueue_(String(x.key), x.F, String((x.a && x.a.firstSeen) || ''), keyEmail_(x.key));
     return true;
   } catch (e) { return undefined; }
 }

@@ -59,6 +59,11 @@ function careNumbers_() {
 }
 /** A Central time like "4:12 PM". */
 function careWhen_(iso) { try { return Utilities.formatDate(new Date(iso), 'America/Chicago', 'h:mm a'); } catch (e) { return ''; } }
+/** The time, and the day when it wasn't today, so an older message never reads as if it just came. */
+function careDayWhen_(iso) {
+  const t = careWhen_(iso); if (!t) return '';
+  try { const d = (x) => Utilities.formatDate(x, 'America/Chicago', 'MMM d'), then = d(new Date(iso)); return then === d(new Date()) ? t : t + ' on ' + then; } catch (e) { return t; }
+}
 /** First name and last initial, so a lock screen never shows a whole name. */
 function careShort_(n) { const w = String(n || '').trim().split(/\s+/).filter(Boolean); return !w.length ? 'A leader' : w.length > 1 ? w[0] + ' ' + w[w.length - 1].charAt(0) + '.' : w[0]; }
 /** One text through Twilio, with the same keys Notices.gs uses. true when Twilio took it. */
@@ -126,12 +131,12 @@ function careQueue_(key, name, at, email) {
 }
 /**
  * For everything that may mean danger: campaign email to that address is held on the platform, and each care number gets one text with a first name,
- * a last initial and a time. Never a word. The hold does not wait on the text, and a text that reached no one is tried again.
+ * a last initial, a time, and the day when it wasn't today. Never a word. The hold does not wait on the text, and a text that reached no one is tried again.
  */
 function careWords_(call) {
   const nums = careNumbers_();
   const tell = (name, at) => {
-    const body = 'Ancient Path: something ' + (String(name || '').trim() ? careShort_(name) : 'a person') + ' sent at ' + careWhen_(at) + ' Central may mean they\u2019re in danger. Open Your Desk now: https://app.ancientpathcoaching.com/desk/ Reply STOP to end these texts.';
+    const body = 'Ancient Path: something ' + (String(name || '').trim() ? careShort_(name) : 'a person') + ' sent at ' + careDayWhen_(at).replace(/^(\S+ [AP]M)/, '$1 Central') + ' may mean they\u2019re in danger. Open Your Desk now: https://app.ancientpathcoaching.com/desk/ Reply STOP to end these texts.';
     let n = 0; nums.forEach(to => { if (careText_(to, body)) n++; }); return n;
   };
   if (nums.length) {
