@@ -1,9 +1,6 @@
 <script>
 /* BRIDGES: every link that points outside our own code. Each one is a bridge and retires when the new platform's sign-up and booking are live. */
 var APBF_BRIDGES = {
-  waitlist:  { note: "bridge: retires when the new platform's sign-up and booking are live",
-               opens: "LearnWorlds wait-list form, Waitlist - Student (opened by a native button on this page)",
-               nativeButtonId: "el_1782383781903_382" },
   talkFirst: { note: "bridge: retires when the new platform's sign-up and booking are live",
                url: "https://calendly.com/john-ancientpathcoaching/introductions" },
   meetTeam:  { note: "bridge: retires when the new platform's sign-up and booking are live",
@@ -12,7 +9,7 @@ var APBF_BRIDGES = {
 </script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Source+Sans+3:wght@400;600&display=swap">
 <style>
-/* The old hero section holds only the native wait-list button (the bridge opens it). The section is hidden here. */
+/* The old hero section holds only the old wait-list button, no longer used (Jan 1, 2027). The section is hidden here. */
 #section_1782383781877_366{display:none !important}
 /* The native Course Lessons list is not part of the public page. Enrolled men reach their weeks through Open the Course in the banner. */
 #section_1594746894968_63{display:none !important}
@@ -55,7 +52,7 @@ html:has(#apbf-top){overflow-x:clip}
 <p style="margin:0;font-family:'Source Serif 4',Georgia,serif;font-weight:600;font-size:32px;line-height:1.15;color:#F5EFE3">You Don't Have to Carry This Alone</p>
 <p style="margin:0;font-size:17px;max-width:560px;color:#F5EFE3">A twelve-week course for Christian men who want to stop watching porn and overcome lust.</p>
 <p style="margin:4px 0 0;color:#E2B44B;font-weight:600;font-size:14px">The next group begins Wednesday, January 13 · Online, 7:00 PM Central</p>
-<a href="#" data-act="waitlist" class="fillbtn">Ask for a Seat</a>
+<a href="https://app.ancientpathcoaching.com/wait-list?for=breaking-free" data-act="seat" class="fillbtn">Ask for a Seat</a>
 <a href="#ways" class="walk" style="font-size:14px">See the three ways</a>
 </div>
 </div>
@@ -90,9 +87,9 @@ html:has(#apbf-top){overflow-x:clip}
 <div class="lbl">Total</div><div class="c g"><b>$900</b>, billed week by week</div><div class="c"><b>$810</b></div><div class="c"><b>$495</b></div>
 <div class="lbl">Starts</div><div class="c g">Wednesday, January 13</div><div class="c">After a free first conversation</div><div class="c">Once every week's teaching is in place; we'll tell you the day</div>
 <div class="lbl ft"></div>
-<div class="c g ft"><a href="#" data-act="waitlist" class="fillbtn">Ask for a Seat</a></div>
+<div class="c g ft"><a href="https://app.ancientpathcoaching.com/wait-list?for=breaking-free" data-act="seat" class="fillbtn">Ask for a Seat</a></div>
 <div class="c ft"><a href="#" data-bridge="talkFirst" class="walk">Talk First</a></div>
-<div class="c ft"><a href="#" data-act="waitlist" class="walk">Keep My Place</a></div>
+<div class="c ft"><a href="https://app.ancientpathcoaching.com/wait-list?for=breaking-free&amp;way=own" data-act="seat" class="walk">Keep My Place</a></div>
 </div>
 </div>
 </section>
@@ -122,7 +119,7 @@ html:has(#apbf-top){overflow-x:clip}
 <li style="margin:0;padding:0">Your first group night on Wednesday, January 13, your first session with your leader, or, On Your Own, the day the teaching opens.</li>
 </ol>
 <div style="display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;margin-top:8px">
-<a href="#" data-act="waitlist" class="fillbtn">Ask for a Seat</a>
+<a href="https://app.ancientpathcoaching.com/wait-list?for=breaking-free" data-act="seat" class="fillbtn">Ask for a Seat</a>
 <p style="margin:0;text-align:center">Rather talk first? <a href="#" data-bridge="talkFirst" class="walk">Book a free first conversation</a></p>
 <p style="margin:0;color:#5F6673;font-size:14px;text-align:center">If cost is what stands in the way, tell us in the first conversation. What you send goes only to our team.</p>
 </div>
@@ -135,15 +132,13 @@ html:has(#apbf-top){overflow-x:clip}
   var root = document.getElementById('apbf-top');
   window.APBF_BRIDGES = B;
   function wire() {
-    var as = document.querySelectorAll('[data-act="waitlist"]');
-    for (var i = 0; i < as.length; i++) {
+    /* Ask for a Seat and Keep My Place open our own form (Jan 1, 2027: every request reaches the leader). The name of the email or ad that brought a person goes with them. */
+    var came = (location.search.match(/utm_[a-z]+=[^&#]*/g) || []).join('&');
+    var as = document.querySelectorAll('[data-act="seat"]');
+    for (var i = 0; came && i < as.length; i++) {
       if (as[i].getAttribute('data-wired')) continue;
       as[i].setAttribute('data-wired', '1');
-      as[i].addEventListener('click', function (e) {
-        e.preventDefault();
-        var btn = document.getElementById(B.waitlist.nativeButtonId);
-        if (btn) { btn.click(); }
-      });
+      as[i].setAttribute('href', as[i].getAttribute('href') + '&' + came);
     }
     var bs = document.querySelectorAll('[data-bridge]');
     for (var j = 0; j < bs.length; j++) {
