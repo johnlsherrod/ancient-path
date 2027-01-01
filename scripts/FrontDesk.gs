@@ -1,4 +1,10 @@
 /**
+ * Ancient Path — Front Desk · build 60 · Answers to both of us (Jan 1, 2027; John: "intake stories need to flow to both of us"). Built on the live build 59, read back from the Google Drive connector (byte for byte scripts/FrontDesk.gs on main), so everything in 59 is kept.
+ *   1. bwmAnswersInMail_: the one email sent when a person's FIRST Before We Meet answers reach the Answers tab goes to John and to Jason (ANSWERS_IN_TO_). Same subject, same one line, same link; still no answer text. Both can open that tab. Logged on Sends as "Answers in (to John and Jason)".
+ *   2. Nothing else changes: once per person, after the row is safe, and a failed email never loses an answer. After We Talk, the health form, is not in this.
+ *   FD.BUILD 60, DESK_BUILD 45 (desk.js unchanged), CSS_RULES 523. Moves to the platform: the rule that both hear; rebuilt there as its own notice. Paste, Save, Deploy → Manage deployments → the pencil → New version → Deploy.
+ */
+/**
  * Ancient Path — Front Desk · build 59 · The new desk can finish a card (desk-1, Dec 25, 2026; John: "yes", to the reply, approve and decide cards on the new desk). card_more also hands over the email a card's Send would send (the seat email, the wait-list welcome, a note or the one ask to the room), and a send from the platform goes only if that is still the email. Three calls open to our team's platform sign-in beside card_act and undo: card_more (read one card's message, picture, source, story or update lines; nothing written, nothing kept on the platform), workshop_send and ask. Paste, Save, Deploy → Manage deployments → the pencil → New version → Deploy.
  */
 /**
@@ -686,7 +692,7 @@
  */
 
 const FD = {
-  BUILD: '59',
+  BUILD: '60',
   OWN: [{ email: 'john@ancientpathcoaching.com', name: 'John Sherrod' }, { email: 'johnsherrodtest@gmail.com', name: 'John Sherrod' }], // build 39: our own addresses, which an admin may press Text him on (isOurs_ keeps them off the Roster and out of every count)
   SHEET_ID: '1aKaSP8R4kn-UrVBMzuoEXJ9yQll1oB3p3Z_64Icmrvw',
   SIGNALS_SHEET_ID: '1s79xljKjt-sYCZin0-oRFp5swxcETS0a4gzr126_Dns',
@@ -4950,7 +4956,7 @@ function bwmAnswers_(b) {
     sh.getRange(at, 2, out.length, 7).setNumberFormat('@'); // text, so nothing a man types can run as a formula
     sh.getRange(at, 1, out.length, 8).setValues(out);
     const firstAt = out.findIndex(r => r[4] === 'first');
-    if (firstAt > -1) bwmAnswersInMail_(ss, sh.getSheetId(), at + firstAt, email, name); // build 58: one email to John, after the row is safe
+    if (firstAt > -1) bwmAnswersInMail_(ss, sh.getSheetId(), at + firstAt, email, name); // build 58: one email, after the row is safe; build 60: to John and Jason
     return { ok: true, stored: out.some(r => r[4] === 'first') ? 'first' : 'added' };
   }
   }, { stored: 'added' }); // build 32.2: kept, not bounced, when the lock is busy
@@ -4960,17 +4966,17 @@ function bwmAnswers_(b) {
  * build 58 — one email to John when a man's first Before We Meet answers reach the Answers tab. Subject "<name>'s Before We Meet answers are in",
  * one line, a link in words to that row. Nothing he wrote is in it. Never throws: the answers are already kept.
  */
+const ANSWERS_IN_TO_ = 'john@ancientpathcoaching.com,jason@ancientpathcoaching.com'; // build 60: both of us hear of each intake story
 function bwmAnswersInMail_(ss, gid, row, email, name) {
   try {
-    const me = Session.getEffectiveUser().getEmail();
     const who = bwmSan_(name, 120) || email;
     const subject = who + "'s Before We Meet answers are in";
     const url = 'https://docs.google.com/spreadsheets/d/' + FD.SHEET_ID + '/edit#gid=' + gid + '&range=A' + row;
-    apSend_(me, subject, '[Open the Answers row](' + url + ')', { name: 'Ancient Path \u2014 Front Desk' });
+    apSend_(ANSWERS_IN_TO_, subject, '[Open the Answers row](' + url + ')', { name: 'Ancient Path \u2014 Front Desk' });
     const sends = ss.getSheetByName('Sends');
-    if (sends) append_(sends, [[new Date(), 'Answers in (to John)', subject, me, 0, 'first answers; row ' + row + '; no answer text']]);
+    if (sends) append_(sends, [[new Date(), 'Answers in (to John and Jason)', subject, ANSWERS_IN_TO_, 0, 'first answers; row ' + row + '; no answer text']]);
   } catch (e) {
-    try { alert_('The email that tells John a man\u2019s Before We Meet answers are in did not go (' + String(e && e.message || e).slice(0, 120) + '). His answers are on the Answers tab.'); } catch (x) {}
+    try { alert_('The email that tells John and Jason a man\u2019s Before We Meet answers are in did not go (' + String(e && e.message || e).slice(0, 120) + '). His answers are on the Answers tab.'); } catch (x) {}
   }
 }
 
